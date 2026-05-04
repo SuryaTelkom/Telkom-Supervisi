@@ -59,22 +59,19 @@ export default function Sidebar() {
   }, [isOpen]);
 
   const handleLogout = async () => {
-    const isDarkMode = document.documentElement.classList.contains('dark');
     MySwal.fire({
-      title: <span className="text-gray-800 dark:text-white font-black text-xl tracking-tight">Yakin ingin keluar?</span>,
-      html: <p className="text-gray-500 dark:text-gray-400 font-medium text-center text-sm">Sesi kamu akan berakhir. Sampai jumpa!</p>,
+      title: <span className="text-gray-800 dark:text-white font-bold text-lg">Yakin ingin keluar?</span>,
+      html: <p className="text-gray-600 dark:text-gray-400 text-sm">Sesi kamu akan berakhir. Sampai jumpa!</p>,
       icon: 'question',
       showCancelButton: true,
-      confirmButtonText: 'YA, KELUAR',
-      cancelButtonText: 'BATAL',
+      confirmButtonText: 'Ya, Keluar',
+      cancelButtonText: 'Batal',
       customClass: {
-        confirmButton: 'bg-[#DC0000] text-white px-7 py-3 rounded-xl font-black uppercase text-xs tracking-widest hover:bg-[#b50000] transition-all shadow-lg shadow-red-100 dark:shadow-none ml-3',
-        cancelButton: 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 px-7 py-3 rounded-xl font-bold uppercase text-xs tracking-widest transition-all',
-        popup: 'rounded-2xl p-8 bg-white dark:bg-[#050E3C] border border-slate-200 dark:border-white/10 shadow-2xl',
+        confirmButton: 'bg-red-600 text-white px-6 py-2.5 rounded-lg font-semibold text-sm hover:bg-red-700 transition-colors',
+        cancelButton: 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 px-6 py-2.5 rounded-lg font-semibold text-sm transition-colors',
+        popup: 'rounded-lg p-6 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700',
       },
       buttonsStyling: false,
-      background: isDarkMode ? '#050E3C' : '#ffffff',
-      backdrop: `rgba(5,14,60,0.5) backdrop-blur-sm`,
     }).then(async (result) => {
       if (result.isConfirmed) {
         await supabase.auth.signOut();
@@ -83,8 +80,8 @@ export default function Sidebar() {
     });
   };
 
-  // ── Nav items berdasarkan role ──
-  const adminNavItems = [
+  // ── Nav items ──
+  const navItems = [
     { key: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { key: '/mitra', label: 'Daftar Mitra', icon: Users },
     { key: '/storage', label: 'Storage', icon: HardDrive },
@@ -96,7 +93,7 @@ export default function Sidebar() {
     <div className="flex flex-col h-full">
 
       {/* LOGO AREA */}
-      <div className="px-7 pt-8 pb-6 flex items-center justify-between">
+      <div className="px-6 pt-6 pb-4 flex items-center justify-between">
         <div>
           <h1 className="text-lg font-bold flex items-center gap-1">
             <span className="text-gray-900 dark:text-white">TELKOM</span>
@@ -113,19 +110,21 @@ export default function Sidebar() {
       </div>
 
       {/* ROLE BADGE */}
-      <div className="mx-4 mb-4 px-4 py-2.5 rounded-xl border flex items-center gap-2.5 
-        bg-slate-50 dark:bg-white/5 border-slate-200/80 dark:border-white/10">
-        {isAdmin
-          ? <Shield size={15} className="text-[#DC0000] shrink-0" />
-          : <UserCircle2 size={15} className="text-slate-400 shrink-0" />
-        }
-        <div>
-          <p className="text-[9px] font-black uppercase tracking-widest text-slate-400">Role Aktif</p>
-          <p className={`text-[11px] font-black uppercase tracking-wider ${isAdmin ? 'text-[#DC0000]' : 'text-slate-600 dark:text-slate-300'}`}>
-            {isAdmin ? 'Administrator' : 'User'}
-          </p>
+      {role && (
+        <div className="mx-3 mb-4 px-3 py-2 rounded-lg border flex items-center gap-2 bg-gray-50 dark:bg-gray-700 border-gray-200 dark:border-gray-600">
+          {isAdmin ? (
+            <Shield size={14} className="text-red-600 shrink-0" />
+          ) : (
+            <UserCircle2 size={14} className="text-gray-400 shrink-0" />
+          )}
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Role</p>
+            <p className={`text-xs font-bold uppercase ${isAdmin ? 'text-red-600' : 'text-gray-600 dark:text-gray-300'}`}>
+              {isAdmin ? 'Admin' : 'User'}
+            </p>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* NAV */}
       <nav className="flex-1 px-3 space-y-1">
@@ -176,7 +175,7 @@ export default function Sidebar() {
 
   return (
     <>
-      {/* ── HAMBURGER BUTTON — hanya tampil di mobile ── */}
+      {/* HAMBURGER BUTTON */}
       <button
         onClick={() => setIsOpen(true)}
         className="lg:hidden fixed top-4 left-4 z-50 p-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-md text-gray-900 dark:text-white transition-colors hover:bg-gray-50 dark:hover:bg-gray-700"
@@ -193,12 +192,12 @@ export default function Sidebar() {
         />
       )}
 
-      {/* ── SIDEBAR DESKTOP (always visible, lg ke atas) ── */}
-      <aside className="hidden lg:flex w-64 flex-shrink-0 bg-white dark:bg-[#050E3C]/80 backdrop-blur-sm h-screen border-r border-slate-100 dark:border-white/8 sticky top-0 z-10 transition-colors duration-300 flex-col">
+      {/* SIDEBAR DESKTOP */}
+      <aside className="hidden lg:flex w-64 flex-shrink-0 bg-white dark:bg-gray-800 h-screen border-r border-gray-200 dark:border-gray-700 sticky top-0 z-10 flex-col">
         <SidebarContent />
       </aside>
 
-      {/* ── SIDEBAR MOBILE DRAWER (slide in dari kiri) ── */}
+      {/* SIDEBAR MOBILE */}
       <aside
         className={`lg:hidden fixed top-0 left-0 h-full w-72 z-50 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 shadow-lg flex flex-col transition-transform duration-300 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
@@ -206,9 +205,6 @@ export default function Sidebar() {
       >
         <SidebarContent />
       </aside>
-
-      {/* ── SPACER agar konten utama tidak ketimpa hamburger button di mobile ── */}
-      <div className="lg:hidden w-0 h-0" />
     </>
   );
 }
