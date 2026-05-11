@@ -1,16 +1,26 @@
 import { useState, useEffect } from 'react';
 import Sidebar from '../components/Sidebar';
 import { supabase } from '../lib/supabase';
-import { 
-  Users, Plus, Edit3, Trash2, Search, 
+import {
+  Users, Plus, Edit3, Trash2, Search,
   Building2, Fingerprint,
-  ShieldCheck, Loader2
+  ShieldCheck, Loader2, X, Check
 } from 'lucide-react';
+import Swal from 'sweetalert2';
+import withReactContent from 'sweetalert2-react-content';
+
+const MySwal = withReactContent(Swal);
 
 export default function MitraPage() {
   const [mitra, setMitra] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
+
+  // State modal tambah / edit
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editTarget, setEditTarget] = useState(null); // null = tambah, object = edit
+  const [inputNama, setInputNama] = useState('');
+  const [saving, setSaving] = useState(false);
 
   const fetchMitra = async () => {
     setLoading(true);
@@ -24,14 +34,120 @@ export default function MitraPage() {
 
   useEffect(() => { fetchMitra(); }, []);
 
-  const filteredMitra = mitra.filter(m => 
+  const filteredMitra = mitra.filter(m =>
     m.nama_mitra.toLowerCase().includes(searchQuery.toLowerCase())
   );
+
+  // ── Buka modal ──
+  const openAdd = () => {
+    setEditTarget(null);
+    setInputNama('');
+    setModalOpen(true);
+  };
+
+  const openEdit = (item) => {
+    setEditTarget(item);
+    setInputNama(item.nama_mitra);
+    setModalOpen(true);
+  };
+
+  const closeModal = () => {
+    setModalOpen(false);
+    setInputNama('');
+    setEditTarget(null);
+  };
+
+  // ── Simpan (tambah atau edit) ──
+  const handleSave = async (e) => {
+    e.preventDefault();
+    if (!inputNama.trim()) return;
+    setSaving(true);
+
+    try {
+      if (editTarget) {
+        // UPDATE
+        const { error } = await supabase
+          .from('mitra')
+          .update({ nama_mitra: inputNama.trim() })
+          .eq('id', editTarget.id);
+        if (error) throw error;
+      } else {
+        // INSERT
+        const { error } = await supabase
+          .from('mitra')
+          .insert([{ nama_mitra: inputNama.trim() }]);
+        if (error) throw error;
+      }
+
+      closeModal();
+      fetchMitra();
+
+      MySwal.fire({
+        title: editTarget ? 'Berhasil Diperbarui!' : 'Instansi Ditambahkan!',
+        icon: 'success',
+        timer: 1800,
+        showConfirmButton: false,
+        customClass: { popup: 'rounded-2xl' },
+        background: document.documentElement.classList.contains('dark') ? '#050E3C' : '#ffffff',
+      });
+    } catch (err) {
+      MySwal.fire({
+        title: 'Gagal',
+        text: err.message,
+        icon: 'error',
+        customClass: { popup: 'rounded-2xl' },
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // ── Hapus ──
+  const handleDelete = async (item) => {
+    const isDark = document.documentElement.classList.contains('dark');
+    MySwal.fire({
+      title: <span className="font-black text-xl tracking-tight">Hapus Instansi?</span>,
+      html: (
+        <p className="text-slate-500 dark:text-slate-400 font-medium">
+          Kamu akan menghapus <span className="text-[#DC0000] font-bold">{item.nama_mitra}</span>. Aksi ini tidak bisa dibatalkan.
+        </p>
+      ),
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'YA, HAPUS',
+      cancelButtonText: 'BATAL',
+      customClass: {
+        confirmButton: 'bg-[#DC0000] text-white px-7 py-2.5 rounded-xl font-black ml-3 text-sm',
+        cancelButton: 'bg-slate-100 dark:bg-slate-800 text-slate-500 px-7 py-2.5 rounded-xl font-bold text-sm',
+        popup: 'rounded-2xl p-8 bg-white dark:bg-[#050E3C] border border-slate-200 dark:border-white/10',
+      },
+      buttonsStyling: false,
+      background: isDark ? '#050E3C' : '#ffffff',
+      backdrop: 'rgba(5,14,60,0.5) backdrop-blur-sm',
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        const { error } = await supabase.from('mitra').delete().eq('id', item.id);
+        if (!error) {
+          fetchMitra();
+          MySwal.fire({
+            title: 'Dihapus!',
+            icon: 'success',
+            timer: 1500,
+            showConfirmButton: false,
+            background: isDark ? '#050E3C' : '#ffffff',
+            customClass: { popup: 'rounded-2xl' },
+          });
+        } else {
+          MySwal.fire({ title: 'Gagal', text: error.message, icon: 'error' });
+        }
+      }
+    });
+  };
 
   return (
     <div className="flex min-h-screen bg-[#F4F6FB] dark:bg-[#050E3C] transition-all duration-500 overflow-hidden">
       <Sidebar />
-      
+
       {/* SUBTLE AMBIENT BG */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
         <div className="absolute top-[-10%] right-[-5%] w-[40%] h-[40%] bg-[#002455]/6 dark:bg-[#002455]/30 blur-[120px] rounded-full" />
@@ -39,7 +155,7 @@ export default function MitraPage() {
       </div>
 
       <main className="flex-1 p-8 lg:p-10 relative z-10 overflow-y-auto pt-16 lg:pt-10">
-        
+
         {/* HEADER */}
         <header className="mb-9 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
@@ -58,11 +174,12 @@ export default function MitraPage() {
             </div>
           </div>
 
-          <button className="group relative bg-[#002455] dark:bg-[#002455] text-white px-6 py-2.5 rounded-xl font-bold text-sm shadow-lg shadow-[#002455]/30 dark:shadow-[#002455]/50 hover:bg-[#001a3d] hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-2.5 overflow-hidden">
-            <span className="relative z-10 flex items-center gap-2">
-              <Plus size={15} strokeWidth={3} />
-              Tambah Instansi
-            </span>
+          <button
+            onClick={openAdd}
+            className="group relative bg-[#002455] dark:bg-[#002455] text-white px-6 py-2.5 rounded-xl font-bold text-sm shadow-lg shadow-[#002455]/30 dark:shadow-[#002455]/50 hover:bg-[#001a3d] hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-2.5 overflow-hidden"
+          >
+            <Plus size={15} strokeWidth={3} />
+            Tambah Instansi
           </button>
         </header>
 
@@ -70,15 +187,15 @@ export default function MitraPage() {
         <div className="flex flex-col xl:flex-row gap-4 mb-8">
           <div className="flex-1 relative group">
             <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[#DC0000] transition-colors" />
-            <input 
-              type="text" 
+            <input
+              type="text"
               placeholder="Cari berdasarkan nama instansi atau mitra..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-10 pr-5 py-3 text-sm bg-white/80 dark:bg-white/5 backdrop-blur-sm border border-slate-200/80 dark:border-white/10 rounded-xl outline-none focus:ring-2 focus:ring-[#DC0000]/20 focus:border-[#DC0000]/40 transition-all font-medium text-slate-700 dark:text-white shadow-sm placeholder:text-slate-400"
             />
           </div>
-          
+
           <div className="flex gap-3">
             <div className="bg-white/80 dark:bg-white/5 backdrop-blur-sm px-6 py-3 rounded-xl border border-slate-200/80 dark:border-white/10 shadow-sm flex items-center gap-3">
               <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse shadow-[0_0_8px_#22c55e]" />
@@ -149,10 +266,16 @@ export default function MitraPage() {
                       </td>
                       <td className="px-8 py-5 text-right">
                         <div className="flex justify-end gap-2 translate-x-3 opacity-0 group-hover:translate-x-0 group-hover:opacity-100 transition-all duration-300">
-                          <button className="w-9 h-9 bg-white dark:bg-[#002455]/30 text-slate-400 hover:text-[#002455] dark:hover:text-blue-400 rounded-lg shadow-sm border border-slate-200/80 dark:border-white/10 flex items-center justify-center transition-all hover:border-[#002455]/30">
+                          <button
+                            onClick={() => openEdit(item)}
+                            className="w-9 h-9 bg-white dark:bg-[#002455]/30 text-slate-400 hover:text-[#002455] dark:hover:text-blue-400 rounded-lg shadow-sm border border-slate-200/80 dark:border-white/10 flex items-center justify-center transition-all hover:border-[#002455]/30"
+                          >
                             <Edit3 size={15} />
                           </button>
-                          <button className="w-9 h-9 bg-white dark:bg-[#002455]/30 text-slate-400 hover:text-[#DC0000] rounded-lg shadow-sm border border-slate-200/80 dark:border-white/10 flex items-center justify-center transition-all hover:border-[#DC0000]/30">
+                          <button
+                            onClick={() => handleDelete(item)}
+                            className="w-9 h-9 bg-white dark:bg-[#002455]/30 text-slate-400 hover:text-[#DC0000] rounded-lg shadow-sm border border-slate-200/80 dark:border-white/10 flex items-center justify-center transition-all hover:border-[#DC0000]/30"
+                          >
                             <Trash2 size={15} />
                           </button>
                         </div>
@@ -185,6 +308,72 @@ export default function MitraPage() {
           <p className="text-[9px] font-black uppercase tracking-[0.3em] text-slate-500">System Integrated © 2026</p>
         </footer>
       </main>
+
+      {/* ── MODAL TAMBAH / EDIT ── */}
+      {modalOpen && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[9999] p-4">
+          <div className="bg-white dark:bg-[#050E3C] rounded-2xl w-full max-w-md shadow-2xl border border-slate-200 dark:border-white/10 overflow-hidden animate-in fade-in zoom-in duration-200">
+
+            {/* Modal header */}
+            <div className="bg-[#002455] px-7 py-5 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-white/10 rounded-lg">
+                  <Building2 size={18} className="text-white" />
+                </div>
+                <h3 className="text-white font-black text-base uppercase tracking-wide">
+                  {editTarget ? 'Edit Instansi' : 'Tambah Instansi'}
+                </h3>
+              </div>
+              <button
+                onClick={closeModal}
+                className="p-1.5 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-colors"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {/* Modal body */}
+            <form onSubmit={handleSave} className="p-7 space-y-5">
+              <div>
+                <label className="block text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-2">
+                  Nama Instansi / Mitra
+                </label>
+                <input
+                  type="text"
+                  value={inputNama}
+                  onChange={(e) => setInputNama(e.target.value)}
+                  placeholder="Contoh: Telkomsel, Mitratel..."
+                  autoFocus
+                  required
+                  className="w-full px-4 py-3 text-sm bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl outline-none focus:ring-2 focus:ring-[#002455]/30 dark:focus:ring-[#002455]/50 focus:border-[#002455]/40 transition-all font-medium text-slate-800 dark:text-white placeholder:text-slate-400"
+                />
+              </div>
+
+              <div className="flex gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={closeModal}
+                  className="flex-1 py-3 rounded-xl border border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400 font-black text-xs uppercase tracking-widest hover:bg-slate-50 dark:hover:bg-white/5 transition-colors"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={saving || !inputNama.trim()}
+                  className="flex-1 py-3 rounded-xl bg-[#002455] text-white font-black text-xs uppercase tracking-widest hover:bg-[#001a3d] transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {saving ? (
+                    <Loader2 size={15} className="animate-spin" />
+                  ) : (
+                    <Check size={15} strokeWidth={3} />
+                  )}
+                  {editTarget ? 'Simpan Perubahan' : 'Tambahkan'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
