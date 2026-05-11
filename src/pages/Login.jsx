@@ -30,83 +30,58 @@ export default function Login() {
 
   if (success) {
     return (
-      <div className="min-h-screen bg-[#050E3C] flex items-center justify-center p-4">
-        {/* Background mesh */}
-        <div className="fixed inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-[-20%] right-[-10%] w-[50%] h-[50%] rounded-full bg-[#DC0000]/10 blur-[130px]" />
-          <div className="absolute bottom-[-15%] left-[-5%] w-[45%] h-[45%] rounded-full bg-[#002455]/60 blur-[100px]" />
-        </div>
-
-        <div className="relative z-10 max-w-md w-full bg-white/10 backdrop-blur-2xl rounded-2xl border border-white/20 shadow-2xl p-10 flex flex-col items-center text-center">
-          <div className="w-16 h-16 bg-green-500/20 backdrop-blur-sm border border-green-400/30 rounded-2xl flex items-center justify-center mb-5">
-            <CheckCircle2 className="w-8 h-8 text-green-400" />
+      <div className="min-h-screen bg-gray-900 flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-white dark:bg-gray-800 rounded-xl border border-gray-300 dark:border-gray-700 shadow-lg p-8 flex flex-col items-center text-center">
+          <div className="w-14 h-14 bg-green-100 dark:bg-green-900/30 border border-green-200 dark:border-green-800 rounded-lg flex items-center justify-center mb-4">
+            <CheckCircle2 className="w-7 h-7 text-green-600 dark:text-green-400" />
           </div>
-          <h2 className="text-xl font-black text-white mb-1.5 uppercase tracking-tight">Login Berhasil!</h2>
-          <p className="text-sm text-white/50 mb-7 font-medium italic">Sabar ya Daf, lagi disiapin dashboard-nya...</p>
-          <Loader2 className="animate-spin text-green-400" size={28} />
+          <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-1">Login Berhasil!</h2>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">Sabar ya, lagi loading dashboard...</p>
+          <Loader2 className="animate-spin text-green-600" size={24} />
         </div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-[#050E3C] flex items-center justify-center p-4 transition-colors">
-      
-      {/* BACKGROUND MESH */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-[-20%] right-[-10%] w-[55%] h-[55%] rounded-full bg-[#DC0000]/10 blur-[140px]" />
-        <div className="absolute bottom-[-15%] left-[-10%] w-[50%] h-[50%] rounded-full bg-[#002455]/70 blur-[110px]" />
-        <div className="absolute top-[30%] left-[-5%] w-[30%] h-[30%] rounded-full bg-[#DC0000]/5 blur-[90px]" />
-        {/* Subtle grid pattern */}
-        <div 
-          className="absolute inset-0 opacity-[0.04]"
-          style={{
-            backgroundImage: `linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)`,
-            backgroundSize: '60px 60px'
-          }}
-        />
-      </div>
-
-      <div className="relative z-10 max-w-md w-full">
-        {/* GLASS CARD */}
-        <div className="bg-white/8 backdrop-blur-2xl rounded-2xl border border-white/15 shadow-2xl shadow-black/40 p-10 overflow-hidden relative">
+    <div className="min-h-screen bg-gray-900 flex items-center justify-center p-4">
+      <div className="max-w-md w-full">
+        {/* CARD */}
+        <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-300 dark:border-gray-700 shadow-lg p-8">
           
-          {/* Inner glow top */}
-          <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
-          
-          {/* Logo area */}
-          <div className="mb-10 text-center">
-            <div className="inline-flex items-center gap-1 mb-6">
-              <span className="text-2xl font-black text-white tracking-tight">TELKOM</span>
-              <span className="text-2xl font-black text-[#DC0000] tracking-tight">SV</span>
+          {/* LOGO */}
+          <div className="mb-8 text-center">
+            <div className="inline-flex items-center gap-0.5 mb-4">
+              <span className="text-xl font-bold text-gray-900 dark:text-white">TELKOM</span>
+              <span className="text-xl font-bold text-red-600">SV</span>
             </div>
-            <div className="h-px w-full bg-white/10 mb-6" />
-            <p className="text-[11px] font-bold text-white/40 uppercase tracking-[0.3em]">
+            <div className="h-px w-full bg-gray-300 dark:bg-gray-700 mb-4" />
+            <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">
               Internal Supervision System
             </p>
           </div>
 
-          {/* ERROR MESSAGE */}
+          {/* ERROR */}
           {errorMsg && (
-            <div className="flex items-center gap-3 bg-[#DC0000]/15 border border-[#DC0000]/30 text-red-300 text-xs font-semibold rounded-xl px-4 py-3 mb-6 backdrop-blur-sm">
-              <AlertCircle className="w-4 h-4 flex-shrink-0 text-[#DC0000]" />
+            <div className="flex items-center gap-2 bg-red-100 dark:bg-red-900/20 border border-red-300 dark:border-red-800 text-red-600 dark:text-red-400 text-xs font-semibold rounded-lg px-3 py-2 mb-5">
+              <AlertCircle className="w-4 h-4 flex-shrink-0" />
               {errorMsg}
             </div>
           )}
 
-          <form onSubmit={handleLogin} className="space-y-5">
+          <form onSubmit={handleLogin} className="space-y-4">
             {/* EMAIL */}
             <div>
-              <label className="block text-[10px] font-black text-white/40 uppercase tracking-[0.2em] mb-2">
-                Email Telkom
+              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
+                Email
               </label>
-              <div className="relative group">
-                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/30 group-focus-within:text-[#DC0000] transition-colors" size={17} />
+              <div className="relative">
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
                 <input
                   type="email"
                   autoComplete="email"
-                  className={`w-full pl-11 pr-4 py-3 bg-white/8 border rounded-xl outline-none transition-all text-white font-medium placeholder:text-white/25 text-sm focus:bg-white/12 focus:ring-2 focus:ring-[#DC0000]/30 ${errorMsg ? 'border-[#DC0000]/50' : 'border-white/12 focus:border-[#DC0000]/50'}`}
-                  placeholder="dafa@telkom.co.id"
+                  className="w-full pl-9 pr-4 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg outline-none focus:ring-2 focus:ring-red-500 text-gray-900 dark:text-white text-sm"
+                  placeholder="nama@telkom.co.id"
                   onChange={(e) => setEmail(e.target.value)}
                   required
                 />
@@ -115,15 +90,15 @@ export default function Login() {
 
             {/* PASSWORD */}
             <div>
-              <label className="block text-[10px] font-black text-white/40 uppercase tracking-[0.2em] mb-2">
-                Password Akun
+              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
+                Password
               </label>
-              <div className="relative group">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/30 group-focus-within:text-[#DC0000] transition-colors" size={17} />
+              <div className="relative">
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
                 <input
                   type={showPassword ? "text" : "password"}
                   autoComplete="current-password"
-                  className={`w-full pl-11 pr-11 py-3 bg-white/8 border rounded-xl outline-none transition-all text-white font-medium placeholder:text-white/25 text-sm focus:bg-white/12 focus:ring-2 focus:ring-[#DC0000]/30 ${errorMsg ? 'border-[#DC0000]/50' : 'border-white/12 focus:border-[#DC0000]/50'}`}
+                  className="w-full pl-9 pr-10 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg outline-none focus:ring-2 focus:ring-red-500 text-gray-900 dark:text-white text-sm"
                   placeholder="••••••••"
                   onChange={(e) => setPassword(e.target.value)}
                   required
@@ -131,9 +106,9 @@ export default function Login() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/70 transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
                 >
-                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
             </div>
@@ -141,23 +116,20 @@ export default function Login() {
             {/* SUBMIT */}
             <button
               disabled={loading}
-              className="w-full bg-[#DC0000] text-white py-3.5 rounded-xl font-black uppercase text-[11px] tracking-[0.2em] hover:bg-[#b50000] active:scale-[0.98] transition-all shadow-lg shadow-[#DC0000]/30 disabled:opacity-60 flex items-center justify-center gap-3 mt-2"
+              className="w-full bg-red-600 hover:bg-red-700 text-white py-2.5 rounded-lg font-semibold uppercase text-xs tracking-wide flex items-center justify-center gap-2 transition-colors disabled:opacity-50 mt-6"
             >
               {loading ? (
                 <>
                   <Loader2 className="animate-spin" size={16} />
-                  Tunggu bentar ya...
+                  Tunggu...
                 </>
-              ) : 'Masuk ke Dashboard'}
+              ) : 'Masuk'}
             </button>
           </form>
-
-          {/* Bottom line glow */}
-          <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
         </div>
 
-        <p className="mt-6 text-center text-[10px] font-bold text-white/20 uppercase tracking-widest">
-          © 2026 Telkom SV Internal System
+        <p className="mt-4 text-center text-xs font-semibold text-gray-500 dark:text-gray-400">
+          © 2026 Telkom SV System
         </p>
       </div>
     </div>

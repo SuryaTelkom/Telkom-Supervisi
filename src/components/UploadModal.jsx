@@ -133,47 +133,43 @@ export default function UploadModal({ isOpen, onClose, onUploadSuccess }) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-[200]">
-      <div className="bg-white dark:bg-[#111827] rounded-[2.5rem] w-full max-w-lg p-10 shadow-2xl overflow-hidden relative animate-in fade-in zoom-in duration-300 border dark:border-gray-800">
+    <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-[200]">
+      <div className="bg-white dark:bg-gray-800 rounded-xl w-full max-w-lg p-8 shadow-lg border border-gray-200 dark:border-gray-700 animate-in fade-in zoom-in duration-300">
         
-        {/* MODAL SUKSES OVERLAY */}
+        {/* SUCCESS STATE */}
         {isSuccess && (
-          <div className="absolute inset-0 bg-white/95 dark:bg-[#111827]/95 backdrop-blur-md flex flex-col items-center justify-center z-[60] animate-in fade-in duration-300">
-            <div className="w-24 h-24 bg-green-100 dark:bg-green-900/20 text-green-600 dark:text-green-400 rounded-full flex items-center justify-center mb-6 animate-bounce shadow-2xl shadow-green-200">
-              <Check size={48} strokeWidth={4} />
+          <div className="absolute inset-0 bg-white dark:bg-gray-800 rounded-xl flex flex-col items-center justify-center z-[60]">
+            <div className="w-20 h-20 bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-full flex items-center justify-center mb-4">
+              <Check size={40} strokeWidth={3} />
             </div>
-            <h4 className="text-3xl font-black text-gray-800 dark:text-white tracking-tight uppercase italic">Berhasil!</h4>
-            <p className="text-gray-400 dark:text-gray-500 font-bold uppercase text-[10px] tracking-[0.3em] mt-3">Menunggu Supervisi Admin</p>
-            <div className="mt-10 w-48 h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
-              <div className="h-full bg-green-500 animate-[progress_2s_ease-in-out]"></div>
-            </div>
+            <h4 className="text-2xl font-bold text-gray-900 dark:text-white">Berhasil!</h4>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">Menunggu supervisi admin</p>
           </div>
         )}
 
-        {/* HEADER MODAL */}
-        <div className="flex justify-between items-center mb-10">
-          <div>
-            <h3 className="text-2xl font-black text-gray-800 dark:text-white tracking-tighter uppercase italic">Upload Berkas</h3>
-            <div className="h-1 w-8 bg-red-600 mt-1 rounded-full shadow-[0_0_10px_#dc2626]"></div>
-          </div>
-          <button onClick={onClose} className="p-3 hover:bg-red-50 dark:hover:bg-red-900/20 text-gray-300 hover:text-red-600 rounded-2xl transition-all">
-            <X size={24} strokeWidth={3} />
+        {/* HEADER */}
+        <div className="flex justify-between items-center mb-8">
+          <h3 className="text-2xl font-bold text-gray-900 dark:text-white">Upload Berkas</h3>
+          <button onClick={onClose} className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-400 rounded-lg transition-colors">
+            <X size={20} />
           </button>
         </div>
 
-        <form onSubmit={handleUpload} className="space-y-8">
+        <form onSubmit={handleUpload} className="space-y-6">
           {/* SELECT MITRA */}
-          <div className="space-y-3">
-            <label className="text-[10px] font-black text-gray-400 dark:text-gray-500 uppercase tracking-[0.2em] ml-1 block">Entitas Mitra</label>
+          <div>
+            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-2">
+              Pilih Mitra
+            </label>
             <select 
               value={mitraId}
               onChange={(e) => setMitraId(e.target.value)}
-              className="w-full p-5 bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl outline-none focus:ring-4 focus:ring-red-500/10 focus:border-red-500 transition-all font-black text-xs uppercase tracking-widest text-gray-700 dark:text-white appearance-none cursor-pointer"
+              className="w-full p-3 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg outline-none focus:ring-2 focus:ring-red-500 text-gray-900 dark:text-white text-sm"
               required
             >
               <option value="">-- Pilih Mitra Kerja --</option>
               {fetchingMitra ? (
-                <option disabled>Syncing database...</option>
+                <option disabled>Loading...</option>
               ) : (
                 mitraOptions.map((m) => (
                   <option key={m.id} value={m.id}>{m.nama_mitra}</option>
@@ -183,32 +179,32 @@ export default function UploadModal({ isOpen, onClose, onUploadSuccess }) {
           </div>
 
           {/* INPUT FILE */}
-          <div className="space-y-3">
-            <label className="text-[10px] font-black text-gray-400 dark:text-gray-500 uppercase tracking-[0.2em] ml-1 block text-left">Dokumen Supervisi</label>
-            <div className="flex items-center gap-3">
-              <label className={`flex-1 flex items-center justify-between p-5 border-2 border-dashed rounded-[2rem] cursor-pointer transition-all duration-300 ${file ? 'border-green-500 bg-green-50/30 dark:bg-green-900/10' : 'border-gray-200 dark:border-gray-700 hover:border-red-400 bg-gray-50 dark:bg-gray-800'}`}>
+          <div>
+            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-2">
+              Dokumen
+            </label>
+            <div className="flex items-center gap-2">
+              <label className={`flex-1 flex items-center gap-3 p-4 border-2 border-dashed rounded-lg cursor-pointer transition-colors ${file ? 'border-green-500 bg-green-50 dark:bg-green-900/10' : 'border-gray-300 dark:border-gray-600 hover:border-red-500 bg-gray-50 dark:bg-gray-700'}`}>
                 <input 
                   type="file" 
                   className="hidden" 
                   accept=".pdf, .doc, .docx, .xls, .xlsx" 
                   onChange={handleFileChange} 
                 />
-                <div className="flex items-center gap-4">
-                  <div className={`p-3 rounded-xl transition-all ${file ? 'bg-green-500 text-white shadow-xl rotate-12' : 'bg-white dark:bg-gray-700 text-red-600 shadow-sm group-hover:scale-110'}`}>
-                    <Upload size={20} strokeWidth={3} />
-                  </div>
-                  <div className="max-w-[180px]">
-                    <p className="font-black text-[11px] uppercase tracking-widest text-gray-700 dark:text-gray-200 truncate">
-                      {file ? file.name : "Pilih Dokumen"}
-                    </p>
-                    <p className="text-[9px] font-bold text-gray-400 mt-1 uppercase">MAX: 50MB</p>
-                  </div>
+                <div className={`p-2 rounded transition-colors ${file ? 'bg-green-500 text-white' : 'bg-white dark:bg-gray-600 text-red-600'}`}>
+                  <Upload size={18} />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-gray-900 dark:text-gray-200 truncate">
+                    {file ? file.name : "Pilih file"}
+                  </p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">Max 100MB</p>
                 </div>
               </label>
 
               {file && (
-                <button type="button" onClick={() => setFile(null)} className="p-5 bg-red-50 dark:bg-red-900/20 text-red-600 rounded-[1.5rem] hover:bg-red-600 hover:text-white transition-all border border-red-100 dark:border-red-900/30 group">
-                  <Trash2 size={20} className="group-hover:animate-bounce" />
+                <button type="button" onClick={() => setFile(null)} className="p-3 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-lg hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors">
+                  <Trash2 size={18} />
                 </button>
               )}
             </div>
@@ -217,22 +213,18 @@ export default function UploadModal({ isOpen, onClose, onUploadSuccess }) {
           <button
             type="submit"
             disabled={loading || !file || !mitraId}
-            className={`w-full py-5 rounded-[2rem] font-black text-white transition-all flex items-center justify-center gap-3 shadow-2xl uppercase text-[10px] tracking-[0.3em] ${
-              loading || !file || !mitraId 
-              ? 'bg-gray-100 dark:bg-gray-800 cursor-not-allowed shadow-none text-gray-300' 
-              : 'bg-red-600 hover:bg-red-700 shadow-red-200 dark:shadow-none active:scale-95'
-            }`}
+            className="w-full py-3 rounded-lg font-semibold text-white transition-colors flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-sm"
           >
             {loading ? (
-                <>
-                    <Loader2 className="animate-spin" size={20} />
-                    <span>Lagi Upload...</span>
-                </>
+              <>
+                <Loader2 className="animate-spin" size={16} />
+                Upload...
+              </>
             ) : (
-                <>
-                    <Check size={20} strokeWidth={4} /> 
-                    <span>Kirim Dokumen</span>
-                </>
+              <>
+                <Check size={16} />
+                Kirim Dokumen
+              </>
             )}
           </button>
         </form>

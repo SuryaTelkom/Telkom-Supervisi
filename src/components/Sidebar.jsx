@@ -59,22 +59,19 @@ export default function Sidebar() {
   }, [isOpen]);
 
   const handleLogout = async () => {
-    const isDarkMode = document.documentElement.classList.contains('dark');
     MySwal.fire({
-      title: <span className="text-gray-800 dark:text-white font-black text-xl tracking-tight">Yakin ingin keluar?</span>,
-      html: <p className="text-gray-500 dark:text-gray-400 font-medium text-center text-sm">Sesi kamu akan berakhir. Sampai jumpa!</p>,
+      title: <span className="text-gray-800 dark:text-white font-bold text-lg">Yakin ingin keluar?</span>,
+      html: <p className="text-gray-600 dark:text-gray-400 text-sm">Sesi kamu akan berakhir. Sampai jumpa!</p>,
       icon: 'question',
       showCancelButton: true,
-      confirmButtonText: 'YA, KELUAR',
-      cancelButtonText: 'BATAL',
+      confirmButtonText: 'Ya, Keluar',
+      cancelButtonText: 'Batal',
       customClass: {
-        confirmButton: 'bg-[#DC0000] text-white px-7 py-3 rounded-xl font-black uppercase text-xs tracking-widest hover:bg-[#b50000] transition-all shadow-lg shadow-red-100 dark:shadow-none ml-3',
-        cancelButton: 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 px-7 py-3 rounded-xl font-bold uppercase text-xs tracking-widest transition-all',
-        popup: 'rounded-2xl p-8 bg-white dark:bg-[#050E3C] border border-slate-200 dark:border-white/10 shadow-2xl',
+        confirmButton: 'bg-red-600 text-white px-6 py-2.5 rounded-lg font-semibold text-sm hover:bg-red-700 transition-colors',
+        cancelButton: 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 px-6 py-2.5 rounded-lg font-semibold text-sm transition-colors',
+        popup: 'rounded-lg p-6 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700',
       },
       buttonsStyling: false,
-      background: isDarkMode ? '#050E3C' : '#ffffff',
-      backdrop: `rgba(5,14,60,0.5) backdrop-blur-sm`,
     }).then(async (result) => {
       if (result.isConfirmed) {
         await supabase.auth.signOut();
@@ -83,57 +80,54 @@ export default function Sidebar() {
     });
   };
 
-  // ── Nav items berdasarkan role ──
-  const adminNavItems = [
+  // ── Nav items ──
+  const navItems = [
     { key: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { key: '/mitra', label: 'Daftar Mitra', icon: Users },
     { key: '/storage', label: 'Storage', icon: HardDrive },
     { key: '/statistik', label: 'Work Statistik', icon: BarChart3 },
   ];
 
-  const userNavItems = [
-    { key: '/user-dashboard', label: 'Berkas Saya', icon: LayoutDashboard },
-  ];
-
-  const navItems = isAdmin ? adminNavItems : userNavItems;
-
+  // Konten sidebar (dipakai ulang di desktop & mobile drawer)
   const SidebarContent = () => (
     <div className="flex flex-col h-full">
 
-      {/* LOGO */}
-      <div className="px-7 pt-8 pb-6 flex items-center justify-between">
+      {/* LOGO AREA */}
+      <div className="px-6 pt-6 pb-4 flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-black tracking-tighter flex items-center">
-            <span className="text-[#DC0000]">TELKOM</span>
-            <span className="text-[#050E3C] dark:text-white ml-1 transition-colors">SV</span>
+          <h1 className="text-lg font-bold flex items-center gap-1">
+            <span className="text-gray-900 dark:text-white">TELKOM</span>
+            <span className="text-red-600">SV</span>
           </h1>
-          <div className="h-0.5 w-7 bg-[#DC0000] mt-1 rounded-full" />
+          <div className="h-0.5 w-5 bg-red-600 mt-1 rounded-full" />
         </div>
         <button
           onClick={() => setIsOpen(false)}
-          className="lg:hidden p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-all"
+          className="lg:hidden p-2 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
         >
           <X size={20} />
         </button>
       </div>
 
       {/* ROLE BADGE */}
-      <div className="mx-4 mb-4 px-4 py-2.5 rounded-xl border flex items-center gap-2.5 
-        bg-slate-50 dark:bg-white/5 border-slate-200/80 dark:border-white/10">
-        {isAdmin
-          ? <Shield size={15} className="text-[#DC0000] shrink-0" />
-          : <UserCircle2 size={15} className="text-slate-400 shrink-0" />
-        }
-        <div>
-          <p className="text-[9px] font-black uppercase tracking-widest text-slate-400">Role Aktif</p>
-          <p className={`text-[11px] font-black uppercase tracking-wider ${isAdmin ? 'text-[#DC0000]' : 'text-slate-600 dark:text-slate-300'}`}>
-            {isAdmin ? 'Administrator' : 'User'}
-          </p>
+      {role && (
+        <div className="mx-3 mb-4 px-3 py-2 rounded-lg border flex items-center gap-2 bg-gray-50 dark:bg-gray-700 border-gray-200 dark:border-gray-600">
+          {isAdmin ? (
+            <Shield size={14} className="text-red-600 shrink-0" />
+          ) : (
+            <UserCircle2 size={14} className="text-gray-400 shrink-0" />
+          )}
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Role</p>
+            <p className={`text-xs font-bold uppercase ${isAdmin ? 'text-red-600' : 'text-gray-600 dark:text-gray-300'}`}>
+              {isAdmin ? 'Admin' : 'User'}
+            </p>
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* NAVIGATION */}
-      <nav className="flex-1 px-4 space-y-1">
+      {/* NAV */}
+      <nav className="flex-1 px-3 space-y-1">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = activePage === item.key || activePage.startsWith(`${item.key}/`);
@@ -141,41 +135,39 @@ export default function Sidebar() {
             <Link
               key={item.key}
               to={item.key}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm transition-all duration-200 ${
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg font-medium text-sm transition-colors ${
                 isActive
-                  ? 'bg-[#DC0000]/10 dark:bg-[#DC0000]/15 text-[#DC0000]'
-                  : 'text-slate-400 dark:text-slate-500 hover:bg-slate-50 dark:hover:bg-white/8 hover:text-[#050E3C] dark:hover:text-slate-200'
+                  ? 'bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400'
+                  : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-gray-200'
               }`}
             >
-              <Icon size={19} strokeWidth={isActive ? 2.5 : 2} />
-              <span className="text-xs uppercase tracking-widest">{item.label}</span>
+              <Icon size={18} />
+              <span className="text-xs uppercase tracking-wide">{item.label}</span>
             </Link>
           );
         })}
       </nav>
 
       {/* FOOTER */}
-      <div className="px-4 pb-6 pt-4 border-t border-slate-100 dark:border-white/8 space-y-1">
-        {/* THEME TOGGLE */}
+      <div className="px-3 pb-4 pt-3 border-t border-gray-200 dark:border-gray-700 space-y-1">
         <button
           onClick={() => setIsDark(!isDark)}
-          className="flex items-center gap-3 px-4 py-3 w-full text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-white/8 rounded-xl transition-all duration-200"
+          className="flex items-center gap-3 px-3 py-2.5 w-full text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors text-sm"
         >
-          <div className="p-1.5 bg-slate-100 dark:bg-white/10 rounded-lg">
-            {isDark ? <Sun size={15} className="text-yellow-400" /> : <Moon size={15} />}
+          <div className="p-1 bg-gray-100 dark:bg-gray-700 rounded">
+            {isDark ? <Sun size={14} className="text-yellow-500" /> : <Moon size={14} />}
           </div>
-          <span className="text-[10px] font-black uppercase tracking-widest">
-            {isDark ? 'Light Mode' : 'Dark Mode'}
+          <span className="text-xs uppercase tracking-wide">
+            {isDark ? 'Light' : 'Dark'}
           </span>
         </button>
 
-        {/* LOGOUT */}
         <button
           onClick={handleLogout}
-          className="flex items-center gap-3 px-4 py-3 w-full text-slate-400 hover:bg-[#DC0000]/8 dark:hover:bg-[#DC0000]/10 hover:text-[#DC0000] rounded-xl font-black transition-all duration-200 uppercase text-[10px] tracking-widest"
+          className="flex items-center gap-3 px-3 py-2.5 w-full text-gray-600 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors text-sm"
         >
-          <LogOut size={17} strokeWidth={2.5} />
-          <span>Keluar</span>
+          <LogOut size={16} />
+          <span className="text-xs uppercase tracking-wide">Keluar</span>
         </button>
       </div>
     </div>
@@ -183,10 +175,10 @@ export default function Sidebar() {
 
   return (
     <>
-      {/* HAMBURGER */}
+      {/* HAMBURGER BUTTON */}
       <button
         onClick={() => setIsOpen(true)}
-        className="lg:hidden fixed top-4 left-4 z-50 p-2.5 bg-white dark:bg-[#050E3C] border border-slate-200/80 dark:border-white/10 rounded-xl shadow-md text-[#050E3C] dark:text-white backdrop-blur-sm transition-all hover:bg-slate-50 dark:hover:bg-white/10"
+        className="lg:hidden fixed top-4 left-4 z-50 p-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-md text-gray-900 dark:text-white transition-colors hover:bg-gray-50 dark:hover:bg-gray-700"
         aria-label="Buka menu"
       >
         <Menu size={20} />
@@ -196,25 +188,23 @@ export default function Sidebar() {
       {isOpen && (
         <div
           onClick={() => setIsOpen(false)}
-          className="lg:hidden fixed inset-0 z-40 bg-[#050E3C]/50 backdrop-blur-sm"
+          className="lg:hidden fixed inset-0 z-40 bg-black/30"
         />
       )}
 
-      {/* DESKTOP SIDEBAR */}
-      <aside className="hidden lg:flex w-64 flex-shrink-0 bg-white dark:bg-[#050E3C]/80 backdrop-blur-sm h-screen border-r border-slate-100 dark:border-white/8 sticky top-0 z-10 transition-colors duration-300 flex-col">
+      {/* SIDEBAR DESKTOP */}
+      <aside className="hidden lg:flex w-64 flex-shrink-0 bg-white dark:bg-gray-800 h-screen border-r border-gray-200 dark:border-gray-700 sticky top-0 z-10 flex-col">
         <SidebarContent />
       </aside>
 
-      {/* MOBILE DRAWER */}
+      {/* SIDEBAR MOBILE */}
       <aside
-        className={`lg:hidden fixed top-0 left-0 h-full w-72 z-50 bg-white dark:bg-[#050E3C] border-r border-slate-100 dark:border-white/10 shadow-2xl flex flex-col transition-transform duration-300 ease-in-out ${
+        className={`lg:hidden fixed top-0 left-0 h-full w-72 z-50 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 shadow-lg flex flex-col transition-transform duration-300 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         <SidebarContent />
       </aside>
-
-      <div className="lg:hidden w-0 h-0" />
     </>
   );
 }
