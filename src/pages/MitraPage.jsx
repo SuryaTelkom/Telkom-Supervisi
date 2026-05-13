@@ -234,7 +234,7 @@ export default function MitraPage() {
                     <tr key={item.id} className="group hover:bg-slate-50/80 dark:hover:bg-white/5 transition-all duration-300">
                       <td className="px-8 py-5">
                         <div className="flex items-center gap-4">
-                          <div className="relative flex-shrink-0">
+                          <div className="relative shrink-0">
                             <div className="w-12 h-12 bg-slate-100 dark:bg-[#002455]/40 rounded-xl flex items-center justify-center text-slate-400 dark:text-slate-500 group-hover:bg-[#002455] group-hover:text-white dark:group-hover:bg-[#002455] transition-all duration-300 border border-slate-200/80 dark:border-white/10">
                               <Building2 size={20} />
                             </div>
@@ -311,7 +311,7 @@ export default function MitraPage() {
 
       {/* ── MODAL TAMBAH / EDIT ── */}
       {modalOpen && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[9999] p-4">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-9999 p-4">
           <div className="bg-white dark:bg-[#050E3C] rounded-2xl w-full max-w-md shadow-2xl border border-slate-200 dark:border-white/10 overflow-hidden animate-in fade-in zoom-in duration-200">
 
             {/* Modal header */}
