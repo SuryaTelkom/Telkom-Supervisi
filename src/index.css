@@ -28,3 +28,8 @@ html.dark {
 html {
   color-scheme: light;
 }
+
+/* Memastikan SweetAlert2 selalu berada paling depan di atas modal dengan z-[9999] */
+.swal2-container {
+  z-index: 100000 !important;
+}
