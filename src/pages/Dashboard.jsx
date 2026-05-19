@@ -41,10 +41,10 @@ export default function Dashboard() {
   const [isSelectionMode, setIsSelectionMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState([]);
   const [currentSlide, setCurrentSlide] = useState(0);
-  const [direction, setDirection] = useState(1); 
-  
+  const [direction, setDirection] = useState(1);
+
   const slides = [
-    { id: 1, url: '/slide1.jpg' }, 
+    { id: 1, url: '/slide1.jpg' },
     { id: 2, url: '/slide2.jpg' },
     { id: 3, url: '/slide3.jpg' },
   ];
@@ -128,9 +128,9 @@ export default function Dashboard() {
       setSelectedIds([]);
       setIsSelectionMode(false);
       setRefreshKey(prev => prev + 1);
-      
+
       showAlert.success(
-        'Berhasil Disetujui', 
+        'Berhasil Disetujui',
         `${pendingIds.length} berkas disetujui.${skipped > 0 ? ` ${skipped} berkas dilewati.` : ''}`
       );
     } catch (err) {
@@ -145,7 +145,7 @@ export default function Dashboard() {
 
       <main className="flex-1 p-6 pb-24 overflow-y-auto pt-20 lg:pt-6">
         <div className="w-full max-w-[1600px] mx-auto">
-          
+
           {/* HEADER */}
           <header className="flex justify-between items-start mb-8">
             <div>
@@ -171,11 +171,10 @@ export default function Dashboard() {
                   setIsSelectionMode(!isSelectionMode);
                   setSelectedIds([]);
                 }}
-                className={`px-4 py-2 rounded-lg font-medium text-sm flex items-center gap-2 transition-colors ${
-                  isSelectionMode 
-                  ? 'bg-gray-900 dark:bg-white text-white dark:text-gray-900' 
-                  : 'bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-700'
-                }`}
+                className={`px-4 py-2 rounded-lg font-medium text-sm flex items-center gap-2 transition-colors ${isSelectionMode
+                    ? 'bg-gray-900 dark:bg-white text-white dark:text-gray-900'
+                    : 'bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-700'
+                  }`}
               >
                 <Filter size={16} />
                 <span>{isSelectionMode ? 'Batal Pilih' : 'Pilih File'}</span>
@@ -193,7 +192,7 @@ export default function Dashboard() {
                   </button>
 
                   {/* Tombol Batch Delete — hapus semua berkas terpilih sekaligus */}
-                  <button 
+                  <button
                     onClick={handleBulkDelete}
                     className="bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 px-4 py-2 rounded-lg font-medium text-sm flex items-center gap-2 hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors"
                   >
@@ -203,7 +202,7 @@ export default function Dashboard() {
                 </>
               )}
 
-              <button 
+              <button
                 onClick={() => setIsModalOpen(true)}
                 className="bg-red-600 dark:bg-red-600 text-white px-4 py-2 rounded-lg font-medium text-sm flex items-center gap-2 hover:bg-red-700 transition-colors"
               >
@@ -228,14 +227,13 @@ export default function Dashboard() {
 
             <div className="flex items-center p-1 bg-gray-200 dark:bg-gray-800 rounded-lg gap-1">
               {['all', 'pending', 'approved', 'rejected'].map((f) => (
-                <button 
+                <button
                   key={f}
                   onClick={() => setCurrentFilter(f)}
-                  className={`px-3 py-1.5 rounded-md text-xs font-medium uppercase transition-colors ${
-                    currentFilter === f 
-                    ? 'bg-red-600 text-white' 
-                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
-                  }`}
+                  className={`px-3 py-1.5 rounded-md text-xs font-medium uppercase transition-colors ${currentFilter === f
+                      ? 'bg-red-600 text-white'
+                      : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
+                    }`}
                 >
                   {f}
                 </button>
@@ -246,31 +244,30 @@ export default function Dashboard() {
           {/* IMAGE SLIDER */}
           <div className="relative w-full mb-8 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700 shadow-sm bg-gray-100 dark:bg-gray-800">
             <div className="relative w-full pb-[33.33%] h-0">
-              <div 
+              <div
                 className="absolute inset-0 flex h-full transition-transform duration-500"
                 style={{ transform: `translateX(-${currentSlide * 100}%)` }}
               >
                 {slides.map((slide) => (
                   <div key={slide.id} className="min-w-full h-full">
-                    <img 
-                      src={slide.url} 
-                      className="w-full h-full object-cover" 
-                      alt="Dashboard Banner" 
+                    <img
+                      src={slide.url}
+                      className="w-full h-full object-cover"
+                      alt="Dashboard Banner"
                       onError={(e) => { e.target.src = 'https://via.placeholder.com/1200x400?text=Banner' }}
                     />
                   </div>
                 ))}
               </div>
             </div>
-            
+
             <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-2">
               {slides.map((_, index) => (
                 <button
                   key={index}
                   onClick={() => setCurrentSlide(index)}
-                  className={`h-2 rounded-full transition-all ${
-                    currentSlide === index ? 'w-6 bg-red-600' : 'w-2 bg-gray-400'
-                  }`}
+                  className={`h-2 rounded-full transition-all ${currentSlide === index ? 'w-6 bg-red-600' : 'w-2 bg-gray-400'
+                    }`}
                 />
               ))}
             </div>
@@ -294,14 +291,13 @@ export default function Dashboard() {
           </div>
 
           <UploadModal
-            isOpen={isModalOpen} 
-            onClose={() => setIsModalOpen(false)} 
-            onUploadSuccess={() => setRefreshKey(prev => prev + 1)} 
+            isOpen={isModalOpen}
+            onClose={() => setIsModalOpen(false)}
+            onUploadSuccess={() => setRefreshKey(prev => prev + 1)}
           />
-          
+
         </div>
       </main>
     </div>
   );
-}
 }
