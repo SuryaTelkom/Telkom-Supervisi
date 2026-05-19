@@ -69,16 +69,23 @@ export function useRealtimeFiles() {
         'postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'files' },
         (payload) => {
+          // =========================================================================
+          // [PRESENTATION NOTE FOR PROGRAMMERS & TEAM]
+          // Filter Keamanan & Spam Notifikasi Chat:
+          // Agar database tidak kebanjiran notifikasi spam setiap kali ada chat baru,
+          // kita membedakan antara "Update Chat" dengan "Perubahan Status Berkas".
+          //
+          // - Chat revisi baru ditandai dengan string format JSON array (dimulai '[').
+          // - Kami mengabaikan update chat dari pusat notifikasi utama (agar tetap hening).
+          // - Notifikasi HANYA dikirim jika status berubah menjadi:
+          //   1. 'approved' (Berkas disetujui penuh oleh supervisor)
+          //   2. 'pending' (Berkas dalam peninjauan / diajukan ulang)
+          //   3. 'rejected' (Ditolak pertama kali dengan catatan non-chat)
+          // =========================================================================
           const status = payload.new?.status;
           const note = payload.new?.supervisor_note?.trim() || '';
-          
-          // Chat baru/obrolan ditandai dengan format JSON array [ ... ]
           const isChat = note.startsWith('[');
 
-          // Kita HANYA ingin notifikasi jika ada perubahan status berkas:
-          // 1. Status disetujui (approved)
-          // 2. Status menunggu/reupload (pending)
-          // 3. Status ditolak pertama kali (rejected) dengan catatan non-chat
           const shouldNotify = status === 'approved' || status === 'pending' || (status === 'rejected' && !isChat);
 
           if (shouldNotify) {

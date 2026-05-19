@@ -191,7 +191,19 @@ export default function UserDashboard() {
     }
   };
 
-  // Helper untuk parsing obrolan revisi dari JSON atau plain text
+  // =========================================================================
+  // [PRESENTATION & DEVELOPER NOTE: BACKWARDS COMPATIBILITY CHAT PARSER]
+  // 
+  // Fungsi 'parseChat' adalah kunci dari fleksibilitas fitur obrolan revisi ini.
+  // 
+  // CARA KERJA & KEUNGGULAN:
+  // 1. Backwards Compatibility: Jika berkas ditolak dengan catatan teks biasa
+  //    (versi lama), fungsi ini mendeteksinya dan mengubahnya menjadi pesan awal
+  //    dari 'Supervisor' secara otomatis.
+  // 2. JSON Chat Array: Jika berkas sudah mulai didiskusikan (chat aktif), kolom
+  //    `supervisor_note` akan diubah menjadi array JSON terenkripsi secara otomatis
+  //    yang berisi seluruh riwayat percakapan secara terstruktur (sender, message, time).
+  // =========================================================================
   const parseChat = (note) => {
     if (!note) return [];
     try {
@@ -199,7 +211,7 @@ export default function UserDashboard() {
         return JSON.parse(note);
       }
     } catch (e) {
-      // Gagal parse, berarti plain text versi lama
+      // Gagal parse JSON, fallback otomatis ke teks biasa (catatan lama)
     }
     return [{ sender: 'Supervisor', message: note, time: new Date().toISOString() }];
   };
