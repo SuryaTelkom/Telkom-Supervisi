@@ -9,7 +9,7 @@ import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, Users, LogOut, HardDrive,
-  BarChart3, Sun, Moon, Menu, X, ShieldCheck, UserCircle2
+  BarChart3, Sun, Moon, Menu, X, ShieldCheck, UserCircle2, ScanSearch
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
@@ -101,6 +101,7 @@ export default function Sidebar() {
     { key: '/mitra',     label: 'Daftar Mitra',  icon: Users },
     { key: '/storage',   label: 'Storage',        icon: HardDrive },
     { key: '/statistik', label: 'Work Statistik', icon: BarChart3 },
+    { key: '/file-checker', label: 'File Checker', icon: ScanSearch },
   ];
 
   // Menu navigasi user biasa — akses terbatas

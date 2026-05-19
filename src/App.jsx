@@ -15,6 +15,7 @@ import MitraPage    from './pages/MitraPage';      // Khusus admin
 import Storage      from './pages/Storage';        // Khusus admin
 import Statistik    from './pages/Statistik';      // Admin & user
 import UserDashboard from './pages/UserDashboard'; // Khusus user
+import FileChecker  from './pages/FileChecker';    // Khusus admin
 
 // AppRoutes dipisah dari App agar bisa menggunakan hook useAuth
 // (hook hanya bisa dipakai di dalam AuthProvider)
@@ -82,6 +83,16 @@ function AppRoutes() {
         element={
           session
             ? <RoleGuard allowedRoles={['admin', 'user']} redirectTo="/login"><Statistik /></RoleGuard>
+            : <Navigate to="/login" replace />
+        }
+      />
+
+      {/* Halaman file checker — hanya admin */}
+      <Route
+        path="/file-checker"
+        element={
+          session
+            ? <RoleGuard allowedRoles={['admin']} redirectTo="/user-dashboard"><FileChecker /></RoleGuard>
             : <Navigate to="/login" replace />
         }
       />
