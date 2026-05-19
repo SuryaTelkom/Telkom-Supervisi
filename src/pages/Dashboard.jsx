@@ -2,18 +2,21 @@
 // Dashboard.jsx — Halaman utama admin
 // Fitur: slider banner informatif, pencarian & filter berkas,
 // tabel daftar berkas dengan aksi approve/reject/reupload,
-// riwayat aktivitas terbaru, dan upload berkas baru.
+// riwayat aktivitas terbaru, upload berkas baru,
+// dan notifikasi real-time saat berkas baru masuk.
 // Hanya bisa diakses oleh pengguna dengan role 'admin'.
 // Pop-up keamanan muncul sekali setiap sesi baru.
 // ============================================================
 
 import { useState, useEffect } from 'react';
-import Sidebar from '../components/Sidebar'; 
+import Sidebar from '../components/Sidebar';
 import UploadModal from '../components/UploadModal';
 import FileTable from '../components/FileTable';
 import { FileUp, Filter, Search, Trash2 } from 'lucide-react';
 import SecurityPopup from '../components/SecurityPopup';
 import ActivityLog from '../components/ActivityLog';
+import NotificationCenter from '../components/NotificationCenter';
+import { useRealtimeFiles } from '../hooks/useRealtimeFiles';
 import { supabase } from '../lib/supabase';
 
 export default function Dashboard() {
@@ -22,6 +25,15 @@ export default function Dashboard() {
   );
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+
+  // Hook real-time — subscribe ke perubahan tabel 'files' via Supabase Realtime
+  const { notifications, unreadCount, markAllRead, clearAll } = useRealtimeFiles();
+
+  // Auto-refresh FileTable & ActivityLog setiap kali ada notifikasi INSERT baru masuk
+  useEffect(() => {
+    const latestInsert = notifications.find(n => n.type === 'insert');
+    if (latestInsert) setRefreshKey(prev => prev + 1);
+  }, [notifications.length]);
   const [currentFilter, setCurrentFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [isSelectionMode, setIsSelectionMode] = useState(false);
@@ -92,8 +104,16 @@ export default function Dashboard() {
             </p>
           </div>
 
-          <div className="flex gap-3">
-            <button 
+          <div className="flex items-center gap-3">
+            {/* Lonceng notifikasi real-time */}
+            <NotificationCenter
+              notifications={notifications}
+              unreadCount={unreadCount}
+              markAllRead={markAllRead}
+              clearAll={clearAll}
+            />
+
+            <button
               onClick={() => {
                 setIsSelectionMode(!isSelectionMode);
                 setSelectedIds([]);
