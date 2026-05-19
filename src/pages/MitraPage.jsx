@@ -16,15 +16,16 @@ import withReactContent from 'sweetalert2-react-content';
 const MySwal = withReactContent(Swal);
 
 export default function MitraPage() {
-  const [mitra, setMitra]       = useState([]);
-  const [loading, setLoading]   = useState(true);
+  const [mitra, setMitra]             = useState([]);
+  const [loading, setLoading]         = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Modal state
-  const [modal, setModal] = useState({ open: false, mode: 'add', item: null });
+  // State modal tambah/edit
+  const [modal, setModal]       = useState({ open: false, mode: 'add', item: null });
   const [inputName, setInputName] = useState('');
   const [saving, setSaving]     = useState(false);
 
+  // Ambil semua data mitra dari Supabase, diurutkan alfabetis
   const fetchMitra = async () => {
     setLoading(true);
     const { data, error } = await supabase
@@ -37,16 +38,19 @@ export default function MitraPage() {
 
   useEffect(() => { fetchMitra(); }, []);
 
+  // Filter data mitra berdasarkan kata kunci pencarian
   const filteredMitra = mitra.filter(m =>
     m.nama_mitra.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  // ── Open modal ──
-  const openAdd  = () => { setInputName(''); setModal({ open: true, mode: 'add',  item: null }); };
+  // Buka modal tambah baru
+  const openAdd  = () => { setInputName(''); setModal({ open: true, mode: 'add', item: null }); };
+  // Buka modal edit dengan data mitra yang dipilih
   const openEdit = (item) => { setInputName(item.nama_mitra); setModal({ open: true, mode: 'edit', item }); };
+  // Tutup modal dan reset form
   const closeModal = () => { setModal({ open: false, mode: 'add', item: null }); setInputName(''); };
 
-  // ── Save (add or edit) ──
+  // Simpan data baru atau update data yang sudah ada ke Supabase
   const handleSave = async (e) => {
     e.preventDefault();
     const name = inputName.trim();
@@ -61,7 +65,7 @@ export default function MitraPage() {
         if (error) throw error;
       }
       closeModal();
-      fetchMitra();
+      fetchMitra(); // Refresh tabel setelah menyimpan
     } catch (err) {
       alert('Gagal menyimpan: ' + err.message);
     } finally {
@@ -69,7 +73,7 @@ export default function MitraPage() {
     }
   };
 
-  // ── Delete ──
+  // Hapus data mitra setelah konfirmasi SweetAlert
   const handleDelete = async (item) => {
     const isDark = document.documentElement.classList.contains('dark');
     const result = await MySwal.fire({
@@ -104,12 +108,13 @@ export default function MitraPage() {
       <main className="flex-1 overflow-y-auto">
         <div className="max-w-5xl mx-auto px-6 py-8 pt-16 lg:pt-8">
 
-          {/* HEADER */}
+          {/* Header halaman */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
             <div>
               <h1 className="text-xl font-bold text-gray-900 dark:text-white tracking-tight">Daftar Mitra</h1>
               <p className="text-sm text-gray-400 mt-0.5">{mitra.length} instansi terdaftar</p>
             </div>
+            {/* Tombol buka modal tambah instansi */}
             <button
               onClick={openAdd}
               className="self-start bg-[#050E3C] dark:bg-white dark:text-[#050E3C] text-white px-4 py-2 rounded-lg font-semibold text-sm flex items-center gap-2 hover:opacity-90 transition-opacity"
@@ -119,7 +124,7 @@ export default function MitraPage() {
             </button>
           </div>
 
-          {/* SEARCH */}
+          {/* Input pencarian nama mitra */}
           <div className="relative mb-6 max-w-sm">
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
             <input
@@ -131,7 +136,7 @@ export default function MitraPage() {
             />
           </div>
 
-          {/* TABLE */}
+          {/* Tabel daftar mitra */}
           <div className="bg-white dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 overflow-hidden">
             {loading ? (
               <div className="py-20 flex justify-center">
@@ -162,6 +167,7 @@ export default function MitraPage() {
                           {item.id}
                         </span>
                       </td>
+                      {/* Tombol aksi muncul saat hover pada baris */}
                       <td className="px-6 py-4 text-right">
                         <div className="flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                           <button
@@ -196,11 +202,12 @@ export default function MitraPage() {
         </div>
       </main>
 
-      {/* MODAL TAMBAH / EDIT */}
+      {/* Modal tambah / edit instansi */}
       {modal.open && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[9999] p-4">
           <div className="bg-white dark:bg-[#050E3C] rounded-xl w-full max-w-sm border border-gray-200 dark:border-white/10 shadow-xl">
-            {/* Header */}
+
+            {/* Header modal */}
             <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 dark:border-white/8">
               <h3 className="font-semibold text-gray-900 dark:text-white text-sm">
                 {modal.mode === 'add' ? 'Tambah Instansi' : 'Edit Nama Instansi'}
@@ -213,7 +220,7 @@ export default function MitraPage() {
               </button>
             </div>
 
-            {/* Form */}
+            {/* Form input nama instansi */}
             <form onSubmit={handleSave} className="p-5 space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wider">
@@ -243,10 +250,7 @@ export default function MitraPage() {
                   disabled={saving || !inputName.trim()}
                   className="flex-1 py-2.5 text-sm font-semibold text-white bg-[#050E3C] dark:bg-white dark:text-[#050E3C] rounded-lg hover:opacity-90 disabled:opacity-50 transition-opacity flex items-center justify-center gap-2"
                 >
-                  {saving
-                    ? <Loader2 size={14} className="animate-spin" />
-                    : <Check size={14} />
-                  }
+                  {saving ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
                   {saving ? 'Menyimpan...' : 'Simpan'}
                 </button>
               </div>

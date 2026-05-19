@@ -77,7 +77,7 @@ export default function Login() {
           {/* Notifikasi error login */}
           {errorMsg && (
             <div className="flex items-center gap-2 bg-red-100 dark:bg-red-900/20 border border-red-300 dark:border-red-800 text-red-600 dark:text-red-400 text-xs font-semibold rounded-lg px-3 py-2 mb-5">
-              <AlertCircle className="w-4 h-4 flex-shrink-0" />
+              <AlertCircle className="w-4 h-4 shrink-0" />
               {errorMsg}
             </div>
           )}
