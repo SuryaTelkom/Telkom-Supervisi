@@ -108,6 +108,7 @@ export default function Sidebar() {
   const userNavItems = [
     { key: '/user-dashboard', label: 'Dashboard',     icon: LayoutDashboard },
     { key: '/statistik',      label: 'Work Statistik', icon: BarChart3 },
+    { key: '/file-checker',   label: 'File Checker',    icon: ScanSearch },
   ];
 
   // Pilih menu berdasarkan role yang sedang login

@@ -87,12 +87,12 @@ function AppRoutes() {
         }
       />
 
-      {/* Halaman file checker — hanya admin */}
+      {/* Halaman file checker — admin & user */}
       <Route
         path="/file-checker"
         element={
           session
-            ? <RoleGuard allowedRoles={['admin']} redirectTo="/user-dashboard"><FileChecker /></RoleGuard>
+            ? <RoleGuard allowedRoles={['admin', 'user']} redirectTo="/login"><FileChecker /></RoleGuard>
             : <Navigate to="/login" replace />
         }
       />
