@@ -7,7 +7,7 @@
 // Pop-up keamanan muncul sekali setiap sesi baru.
 // ============================================================
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import Sidebar from '../components/Sidebar';
 import UploadModal from '../components/UploadModal';
 import { supabase } from '../lib/supabase';
@@ -45,6 +45,7 @@ export default function UserDashboard() {
   const [activeChatFile, setActiveChatFile] = useState(null);
   const [chatSenderName, setChatSenderName] = useState(() => sessionStorage.getItem('chat_sender_name') || '');
   const [chatMessage, setChatMessage] = useState('');
+  const chatScrollRef = useRef(null);
 
   const fetchFiles = async () => {
     setLoading(true);
@@ -72,6 +73,41 @@ export default function UserDashboard() {
   };
 
   useEffect(() => { fetchFiles(); }, [refreshKey, filterStatus, searchQuery]);
+
+  // Subscribe Supabase Realtime — update chat & daftar berkas secara langsung
+  const activeChatFileRef = useRef(null);
+  useEffect(() => { activeChatFileRef.current = activeChatFile; }, [activeChatFile]);
+
+  useEffect(() => {
+    const channel = supabase
+      .channel('user-files-chat-realtime')
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'files' },
+        (payload) => {
+          const updated = payload.new;
+          // Perbarui list berkas
+          setFiles(prev => prev.map(f => f.id === updated.id ? { ...f, ...updated } : f));
+          // Jika chat modal sedang terbuka untuk berkas yang sama, sync pesan baru
+          if (activeChatFileRef.current?.id === updated.id) {
+            setActiveChatFile(prev => ({ ...prev, ...updated }));
+          }
+        }
+      )
+      .subscribe();
+
+    return () => { supabase.removeChannel(channel); };
+  }, []);
+
+  // Efek scroll otomatis ke bawah saat ada pesan baru atau modal dibuka
+  useEffect(() => {
+    if (isChatOpen && chatScrollRef.current) {
+      chatScrollRef.current.scrollTo({
+        top: chatScrollRef.current.scrollHeight,
+        behavior: 'smooth'
+      });
+    }
+  }, [activeChatFile?.supervisor_note, isChatOpen]);
 
   // Proses upload ulang berkas yang ditolak oleh supervisor
   const handleReupload = async (e) => {
@@ -632,7 +668,7 @@ export default function UserDashboard() {
             </div>
 
             {/* List chat scrollable */}
-            <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-slate-50/50 dark:bg-slate-900/10">
+            <div ref={chatScrollRef} className="flex-1 overflow-y-auto p-5 space-y-4 bg-slate-50/50 dark:bg-slate-900/10">
               
               {/* Nama Pengirim Info */}
               <div className="bg-orange-50 dark:bg-orange-950/20 border border-orange-100 dark:border-orange-900/30 rounded-xl p-3 text-[10px] text-orange-700 dark:text-orange-400 flex items-center justify-between">

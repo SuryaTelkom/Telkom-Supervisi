@@ -12,7 +12,7 @@
 //   setSelectedIds  — fungsi untuk update pilihan
 // ============================================================
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { supabase } from '../lib/supabase';
 import { FileText, Loader2, Check, X, Maximize2, FileUp, Upload } from 'lucide-react';
 import Swal from 'sweetalert2';
@@ -37,6 +37,7 @@ export default function FileTable({ refreshKey, filterStatus, searchQuery, isSel
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [activeChatFile, setActiveChatFile] = useState(null);
   const [chatMessage, setChatMessage] = useState('');
+  const chatScrollRef = useRef(null);
 
   // Ambil daftar berkas dari Supabase dengan filter dan pencarian
   const fetchFiles = async () => {
@@ -65,7 +66,41 @@ export default function FileTable({ refreshKey, filterStatus, searchQuery, isSel
   // Refresh otomatis setiap kali filter, pencarian, atau refreshKey berubah
   useEffect(() => { fetchFiles(); }, [refreshKey, filterStatus, searchQuery]);
 
-  // --- LOGIC APPROVE ---
+  // Subscribe Supabase Realtime — admin menerima pesan chat baru secara langsung
+  const activeChatFileRef = useRef(null);
+  useEffect(() => { activeChatFileRef.current = activeChatFile; }, [activeChatFile]);
+
+  useEffect(() => {
+    const channel = supabase
+      .channel('admin-files-chat-realtime')
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'files' },
+        (payload) => {
+          const updated = payload.new;
+          // Perbarui list berkas di tabel admin
+          setFiles(prev => prev.map(f => f.id === updated.id ? { ...f, ...updated } : f));
+          // Jika chat modal sedang terbuka untuk berkas yang sama, sync pesan baru
+          if (activeChatFileRef.current?.id === updated.id) {
+            setActiveChatFile(prev => ({ ...prev, ...updated }));
+          }
+        }
+      )
+      .subscribe();
+
+    return () => { supabase.removeChannel(channel); };
+  }, []);
+
+  // Efek scroll otomatis ke bawah saat ada pesan baru atau modal dibuka di sisi admin
+  useEffect(() => {
+    if (isChatOpen && chatScrollRef.current) {
+      chatScrollRef.current.scrollTo({
+        top: chatScrollRef.current.scrollHeight,
+        behavior: 'smooth'
+      });
+    }
+  }, [activeChatFile?.supervisor_note, isChatOpen]);
+
   const handleApprove = async (id, fileName) => {
     const isDarkMode = document.documentElement.classList.contains('dark');
     MySwal.fire({
@@ -499,7 +534,7 @@ export default function FileTable({ refreshKey, filterStatus, searchQuery, isSel
             </div>
 
             {/* List chat scrollable */}
-            <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-slate-50/50 dark:bg-slate-900/10">
+            <div ref={chatScrollRef} className="flex-1 overflow-y-auto p-5 space-y-4 bg-slate-50/50 dark:bg-slate-900/10">
               {parseChat(activeChatFile.supervisor_note).map((chat, idx) => {
                 const isSupervisor = chat.sender.toLowerCase().includes('supervisor') || chat.sender.toLowerCase().includes('admin');
                 return (
