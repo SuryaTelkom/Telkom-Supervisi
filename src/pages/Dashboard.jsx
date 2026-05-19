@@ -18,10 +18,7 @@ import ActivityLog from '../components/ActivityLog';
 import NotificationCenter from '../components/NotificationCenter';
 import { useRealtimeFiles } from '../hooks/useRealtimeFiles';
 import { supabase } from '../lib/supabase';
-import Swal from 'sweetalert2';
-import withReactContent from 'sweetalert2-react-content';
-
-const MySwal = withReactContent(Swal);
+import { MySwal, getSwalConfig, showAlert } from '../utils/swalHelpers';
 
 export default function Dashboard() {
   const [showSecurityPopup, setShowSecurityPopup] = useState(
@@ -70,25 +67,18 @@ export default function Dashboard() {
   }, [direction, slides.length]);
 
   const isDark = () => document.documentElement.classList.contains('dark');
-  const swalBase = () => ({ background: isDark() ? '#050E3C' : '#ffffff', customClass: { popup: 'rounded-xl' }, buttonsStyling: false });
-
   // Hapus semua berkas yang dipilih sekaligus
   const handleBulkDelete = async () => {
     if (selectedIds.length === 0) return;
 
     const result = await MySwal.fire({
-      ...swalBase(),
-      title: <span className="font-bold text-gray-900 dark:text-white text-lg">Hapus {selectedIds.length} Berkas?</span>,
-      html: <p className="text-sm text-gray-500 dark:text-gray-400">Berkas yang dihapus tidak dapat dikembalikan.</p>,
+      ...getSwalConfig(),
+      title: 'Hapus Berkas Terpilih?',
+      html: `Apakah Anda yakin ingin menghapus ${selectedIds.length} berkas yang dipilih? Tindakan ini tidak dapat dibatalkan.`,
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonText: 'Ya, Hapus',
-      cancelButtonText: 'Batal',
-      customClass: {
-        popup: 'rounded-xl p-8 bg-white dark:bg-[#050E3C] border border-gray-200 dark:border-white/10',
-        confirmButton: 'bg-[#DC0000] text-white px-6 py-2.5 rounded-lg font-semibold text-sm ml-2',
-        cancelButton: 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 px-6 py-2.5 rounded-lg font-semibold text-sm',
-      },
+      confirmButtonText: 'YA, HAPUS',
+      cancelButtonText: 'BATAL'
     });
     if (!result.isConfirmed) return;
 
@@ -98,9 +88,9 @@ export default function Dashboard() {
       setSelectedIds([]);
       setIsSelectionMode(false);
       setRefreshKey(prev => prev + 1);
-      MySwal.fire({ ...swalBase(), title: 'Berhasil dihapus', icon: 'success', timer: 1800, showConfirmButton: false });
+      showAlert.success('Berhasil Dihapus', `${selectedIds.length} berkas telah dihapus dari sistem.`);
     } catch (err) {
-      MySwal.fire({ ...swalBase(), title: 'Gagal', text: err.message, icon: 'error' });
+      showAlert.error('Gagal Menghapus Berkas', err.message);
     }
   };
 
@@ -109,18 +99,13 @@ export default function Dashboard() {
     if (selectedIds.length === 0) return;
 
     const result = await MySwal.fire({
-      ...swalBase(),
-      title: <span className="font-bold text-gray-900 dark:text-white text-lg">Setujui {selectedIds.length} Berkas?</span>,
-      html: <p className="text-sm text-gray-500 dark:text-gray-400">Hanya berkas berstatus <b className="text-amber-500">Menunggu</b> yang akan diproses.</p>,
+      ...getSwalConfig(),
+      title: 'Setujui Berkas Terpilih?',
+      html: `Apakah Anda yakin ingin menyetujui ${selectedIds.length} berkas yang dipilih? Hanya berkas berstatus <b>Menunggu</b> yang akan diproses.`,
       icon: 'question',
       showCancelButton: true,
-      confirmButtonText: 'Ya, Setujui Semua',
-      cancelButtonText: 'Batal',
-      customClass: {
-        popup: 'rounded-xl p-8 bg-white dark:bg-[#050E3C] border border-gray-200 dark:border-white/10',
-        confirmButton: 'bg-emerald-600 text-white px-6 py-2.5 rounded-lg font-semibold text-sm ml-2',
-        cancelButton: 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 px-6 py-2.5 rounded-lg font-semibold text-sm',
-      },
+      confirmButtonText: 'YA, SETUJUI',
+      cancelButtonText: 'BATAL'
     });
     if (!result.isConfirmed) return;
 
@@ -130,7 +115,7 @@ export default function Dashboard() {
       if (fetchError) throw fetchError;
 
       if (!pendingFiles || pendingFiles.length === 0) {
-        MySwal.fire({ ...swalBase(), title: 'Tidak ada berkas pending', text: 'Semua berkas yang dipilih bukan berstatus Menunggu.', icon: 'info' });
+        showAlert.info('Proses Dilewati', 'Semua berkas yang dipilih sudah disetujui atau ditolak sebelumnya.');
         return;
       }
 
@@ -143,13 +128,13 @@ export default function Dashboard() {
       setSelectedIds([]);
       setIsSelectionMode(false);
       setRefreshKey(prev => prev + 1);
-      MySwal.fire({
-        ...swalBase(), icon: 'success', timer: 2500, showConfirmButton: false,
-        title: `${pendingIds.length} berkas disetujui!`,
-        text: skipped > 0 ? `${skipped} berkas dilewati karena bukan status Menunggu.` : '',
-      });
+      
+      showAlert.success(
+        'Berhasil Disetujui', 
+        `${pendingIds.length} berkas disetujui.${skipped > 0 ? ` ${skipped} berkas dilewati.` : ''}`
+      );
     } catch (err) {
-      MySwal.fire({ ...swalBase(), title: 'Gagal', text: err.message, icon: 'error' });
+      showAlert.error('Gagal Menyetujui', err.message);
     }
   };
 
