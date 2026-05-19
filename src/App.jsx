@@ -1,19 +1,28 @@
+// ============================================================
+// App.jsx — Root aplikasi Telkom SV
+// Mengatur routing utama dan pembungkus AuthProvider.
+// Semua halaman didefinisikan di sini beserta proteksi aksesnya.
+// ============================================================
+
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import RoleGuard from './components/RoleGuard';
 
-// Pages
-import Login from './pages/Login';
-import Dashboard from './pages/Dashboard';       // Admin only
-import MitraPage from './pages/MitraPage';       // Admin only
-import Storage from './pages/Storage';           // Admin only
-import Statistik from './pages/Statistik';       // Admin only
-import UserDashboard from './pages/UserDashboard'; // User only
+// Import semua halaman aplikasi
+import Login        from './pages/Login';
+import Dashboard    from './pages/Dashboard';      // Khusus admin
+import MitraPage    from './pages/MitraPage';      // Khusus admin
+import Storage      from './pages/Storage';        // Khusus admin
+import Statistik    from './pages/Statistik';      // Admin & user
+import UserDashboard from './pages/UserDashboard'; // Khusus user
+import FileChecker  from './pages/FileChecker';    // Khusus admin
 
-// ── Inner component agar bisa pakai useAuth (harus di dalam AuthProvider) ──
+// AppRoutes dipisah dari App agar bisa menggunakan hook useAuth
+// (hook hanya bisa dipakai di dalam AuthProvider)
 function AppRoutes() {
   const { session, isAdmin, loading } = useAuth();
 
+  // Tampilkan layar loading selama sesi pengguna sedang diperiksa
   if (loading) {
     return (
       <div className="h-screen w-full flex items-center justify-center bg-[#F9FAFB] dark:bg-[#030712]">
@@ -29,7 +38,7 @@ function AppRoutes() {
 
   return (
     <Routes>
-      {/* ── Public ── */}
+      {/* Halaman login — redirect ke dashboard jika sudah login */}
       <Route
         path="/login"
         element={!session
@@ -38,7 +47,7 @@ function AppRoutes() {
         }
       />
 
-      {/* ── Admin only ── */}
+      {/* Dashboard utama — hanya bisa diakses role admin */}
       <Route
         path="/dashboard"
         element={
@@ -47,6 +56,8 @@ function AppRoutes() {
             : <Navigate to="/login" replace />
         }
       />
+
+      {/* Halaman manajemen mitra — hanya admin */}
       <Route
         path="/mitra"
         element={
@@ -55,6 +66,8 @@ function AppRoutes() {
             : <Navigate to="/login" replace />
         }
       />
+
+      {/* Halaman storage berkas — hanya admin */}
       <Route
         path="/storage"
         element={
@@ -63,16 +76,28 @@ function AppRoutes() {
             : <Navigate to="/login" replace />
         }
       />
+
+      {/* Halaman statistik — bisa diakses admin dan user */}
       <Route
         path="/statistik"
         element={
           session
-            ? <RoleGuard allowedRoles={['admin']} redirectTo="/user-dashboard"><Statistik /></RoleGuard>
+            ? <RoleGuard allowedRoles={['admin', 'user']} redirectTo="/login"><Statistik /></RoleGuard>
             : <Navigate to="/login" replace />
         }
       />
 
-      {/* ── User only ── */}
+      {/* Halaman file checker — admin & user */}
+      <Route
+        path="/file-checker"
+        element={
+          session
+            ? <RoleGuard allowedRoles={['admin', 'user']} redirectTo="/login"><FileChecker /></RoleGuard>
+            : <Navigate to="/login" replace />
+        }
+      />
+
+      {/* Dashboard khusus user biasa */}
       <Route
         path="/user-dashboard"
         element={
@@ -82,7 +107,7 @@ function AppRoutes() {
         }
       />
 
-      {/* ── Catch-all ── */}
+      {/* Catch-all: redirect ke halaman yang sesuai role, atau ke login jika belum login */}
       <Route
         path="/"
         element={
@@ -103,6 +128,7 @@ function AppRoutes() {
   );
 }
 
+// Komponen root — membungkus seluruh app dengan AuthProvider dan Router
 export default function App() {
   return (
     <AuthProvider>
