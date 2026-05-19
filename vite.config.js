@@ -6,7 +6,9 @@ export default defineConfig({
   plugins: [react()],
   server: {
     allowedHosts: [
-      'lanie-blocky-crew.ngrok-free.dev' // Masukkan alamat ngrok kamu di sini
-    ]
+      'lanie-blocky-crew.ngrok-free.dev' 
+    ],
+    host: "0.0.0.0",
+    port: 3000,
   }
 })
