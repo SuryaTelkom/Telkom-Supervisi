@@ -424,7 +424,7 @@ export default function UserDashboard() {
                           {isJsonChat ? (
                             <div className="bg-red-50/50 dark:bg-red-950/20 border border-red-100 dark:border-red-900/30 rounded-lg p-2.5">
                               <p className="text-[10px] font-black text-[#DC0000] uppercase tracking-wider mb-1">Diskusi Revisi Terkini:</p>
-                              {chatHistory.slice(-2).map((c, i) => (
+                              {chatHistory.slice(-1).map((c, i) => (
                                 <p key={i} className="text-xs text-gray-700 dark:text-gray-300 leading-relaxed">
                                   <span className="font-bold text-[#DC0000]">{c.sender.split(' - ')[0]}: </span>
                                   {c.message}

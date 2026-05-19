@@ -69,8 +69,12 @@ export function useRealtimeFiles() {
         'postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'files' },
         (payload) => {
-          // Status berkas diperbarui (approve/reject)
-          addNotification('update', payload);
+          // Abaikan jika ini hanya update pesan chat (status rejected dan note diawali dengan '[')
+          const isChatUpdate = payload.new?.status === 'rejected' && payload.new?.supervisor_note?.trim().startsWith('[');
+          if (!isChatUpdate) {
+            // Status berkas diperbarui (approve/reject)
+            addNotification('update', payload);
+          }
         }
       )
       .subscribe();
