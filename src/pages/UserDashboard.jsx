@@ -81,7 +81,11 @@ export default function UserDashboard() {
       return;
     }
 
-    // Konfirmasi sebelum upload
+    // Simpan target lalu tutup modal SEBELUM SweetAlert muncul
+    // agar tidak terjadi tumpang tindih z-index antara modal dan dialog
+    const target = reuploadTarget;
+    setReuploadTarget(null);
+
     const isDark = document.documentElement.classList.contains('dark');
     const result = await MySwal.fire({
       title: <span className="font-bold text-gray-900 dark:text-white text-base">Konfirmasi Upload Ulang</span>,
@@ -124,10 +128,9 @@ export default function UserDashboard() {
           status: 'pending',       // Reset ke pending agar admin bisa review ulang
           supervisor_note: null,   // Hapus catatan penolakan lama
         })
-        .eq('id', reuploadTarget.id);
+        .eq('id', target.id);      // Gunakan target (local var) bukan reuploadTarget (sudah null)
       if (dbError) throw dbError;
 
-      setReuploadTarget(null);
       setRefreshKey(prev => prev + 1); // Refresh daftar berkas
       MySwal.fire({
         title: 'Berhasil!',
