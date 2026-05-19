@@ -275,7 +275,8 @@ export default function FileTable({ refreshKey, filterStatus, searchQuery, isSel
       // Update juga di list utama agar langsung sinkron
       setFiles(prev => prev.map(f => f.id === activeChatFile.id ? updatedFile : f));
     } catch (err) {
-      alert("Gagal mengirim pesan: " + err.message);
+      const isDark = document.documentElement.classList.contains('dark');
+      MySwal.fire({ title: 'Gagal', text: err.message, icon: 'error', background: isDark ? '#050E3C' : '#fff', buttonsStyling: false, confirmButtonText: 'Tutup', customClass: { popup: 'rounded-xl p-8', confirmButton: 'bg-gray-800 text-white px-5 py-2 rounded-lg text-sm font-medium' } });
     }
   };
 
@@ -286,7 +287,8 @@ export default function FileTable({ refreshKey, filterStatus, searchQuery, isSel
       if (error) throw error;
       if (data?.signedUrl) setPreviewUrl(data.signedUrl);
     } catch (err) {
-      alert("Gagal memuat preview: " + err.message);
+      const isDark = document.documentElement.classList.contains('dark');
+      MySwal.fire({ title: 'Gagal memuat PDF', text: err.message, icon: 'error', background: isDark ? '#050E3C' : '#fff', buttonsStyling: false, confirmButtonText: 'Tutup', customClass: { popup: 'rounded-xl p-8', confirmButton: 'bg-gray-800 text-white px-5 py-2 rounded-lg text-sm font-medium' } });
     } finally {
       setLoadingFileId(null);
     }

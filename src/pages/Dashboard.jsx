@@ -18,6 +18,10 @@ import ActivityLog from '../components/ActivityLog';
 import NotificationCenter from '../components/NotificationCenter';
 import { useRealtimeFiles } from '../hooks/useRealtimeFiles';
 import { supabase } from '../lib/supabase';
+import Swal from 'sweetalert2';
+import withReactContent from 'sweetalert2-react-content';
+
+const MySwal = withReactContent(Swal);
 
 export default function Dashboard() {
   const [showSecurityPopup, setShowSecurityPopup] = useState(
@@ -65,72 +69,87 @@ export default function Dashboard() {
     return () => clearInterval(timer);
   }, [direction, slides.length]);
 
+  const isDark = () => document.documentElement.classList.contains('dark');
+  const swalBase = () => ({ background: isDark() ? '#050E3C' : '#ffffff', customClass: { popup: 'rounded-xl' }, buttonsStyling: false });
+
   // Hapus semua berkas yang dipilih sekaligus
   const handleBulkDelete = async () => {
     if (selectedIds.length === 0) return;
-    const confirmHapus = window.confirm(`Hapus ${selectedIds.length} berkas terpilih?`);
-    if (!confirmHapus) return;
+
+    const result = await MySwal.fire({
+      ...swalBase(),
+      title: <span className="font-bold text-gray-900 dark:text-white text-lg">Hapus {selectedIds.length} Berkas?</span>,
+      html: <p className="text-sm text-gray-500 dark:text-gray-400">Berkas yang dihapus tidak dapat dikembalikan.</p>,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Ya, Hapus',
+      cancelButtonText: 'Batal',
+      customClass: {
+        popup: 'rounded-xl p-8 bg-white dark:bg-[#050E3C] border border-gray-200 dark:border-white/10',
+        confirmButton: 'bg-[#DC0000] text-white px-6 py-2.5 rounded-lg font-semibold text-sm ml-2',
+        cancelButton: 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 px-6 py-2.5 rounded-lg font-semibold text-sm',
+      },
+    });
+    if (!result.isConfirmed) return;
 
     try {
-      const { error } = await supabase
-        .from('files')
-        .delete()
-        .in('id', selectedIds);
-
+      const { error } = await supabase.from('files').delete().in('id', selectedIds);
       if (error) throw error;
-
-      alert("Berkas berhasil dihapus!");
       setSelectedIds([]);
       setIsSelectionMode(false);
       setRefreshKey(prev => prev + 1);
+      MySwal.fire({ ...swalBase(), title: 'Berhasil dihapus', icon: 'success', timer: 1800, showConfirmButton: false });
     } catch (err) {
-      alert("Gagal hapus: " + err.message);
+      MySwal.fire({ ...swalBase(), title: 'Gagal', text: err.message, icon: 'error' });
     }
   };
 
   // Approve semua berkas yang dipilih sekaligus (hanya berkas berstatus 'pending')
   const handleBulkApprove = async () => {
     if (selectedIds.length === 0) return;
-    const confirmApprove = window.confirm(
-      `Setujui ${selectedIds.length} berkas terpilih? Hanya berkas berstatus "Menunggu" yang akan diproses.`
-    );
-    if (!confirmApprove) return;
+
+    const result = await MySwal.fire({
+      ...swalBase(),
+      title: <span className="font-bold text-gray-900 dark:text-white text-lg">Setujui {selectedIds.length} Berkas?</span>,
+      html: <p className="text-sm text-gray-500 dark:text-gray-400">Hanya berkas berstatus <b className="text-amber-500">Menunggu</b> yang akan diproses.</p>,
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'Ya, Setujui Semua',
+      cancelButtonText: 'Batal',
+      customClass: {
+        popup: 'rounded-xl p-8 bg-white dark:bg-[#050E3C] border border-gray-200 dark:border-white/10',
+        confirmButton: 'bg-emerald-600 text-white px-6 py-2.5 rounded-lg font-semibold text-sm ml-2',
+        cancelButton: 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 px-6 py-2.5 rounded-lg font-semibold text-sm',
+      },
+    });
+    if (!result.isConfirmed) return;
 
     try {
-      // Ambil data berkas terpilih untuk cek status
-      const { data: selectedFiles, error: fetchError } = await supabase
-        .from('files')
-        .select('id, status')
-        .in('id', selectedIds)
-        .eq('status', 'pending');
-
+      const { data: pendingFiles, error: fetchError } = await supabase
+        .from('files').select('id').in('id', selectedIds).eq('status', 'pending');
       if (fetchError) throw fetchError;
 
-      if (!selectedFiles || selectedFiles.length === 0) {
-        alert('Tidak ada berkas berstatus "Menunggu" di antara pilihan Anda.');
+      if (!pendingFiles || pendingFiles.length === 0) {
+        MySwal.fire({ ...swalBase(), title: 'Tidak ada berkas pending', text: 'Semua berkas yang dipilih bukan berstatus Menunggu.', icon: 'info' });
         return;
       }
 
-      const pendingIds = selectedFiles.map(f => f.id);
-
+      const pendingIds = pendingFiles.map(f => f.id);
       const { error: updateError } = await supabase
-        .from('files')
-        .update({ status: 'approved', supervisor_note: 'Dokumen telah disetujui.' })
-        .in('id', pendingIds);
-
+        .from('files').update({ status: 'approved', supervisor_note: 'Dokumen telah disetujui.' }).in('id', pendingIds);
       if (updateError) throw updateError;
 
       const skipped = selectedIds.length - pendingIds.length;
-      const msg = skipped > 0
-        ? `${pendingIds.length} berkas disetujui. ${skipped} berkas dilewati (bukan status pending).`
-        : `${pendingIds.length} berkas berhasil disetujui!`;
-
-      alert(msg);
       setSelectedIds([]);
       setIsSelectionMode(false);
       setRefreshKey(prev => prev + 1);
+      MySwal.fire({
+        ...swalBase(), icon: 'success', timer: 2500, showConfirmButton: false,
+        title: `${pendingIds.length} berkas disetujui!`,
+        text: skipped > 0 ? `${skipped} berkas dilewati karena bukan status Menunggu.` : '',
+      });
     } catch (err) {
-      alert('Gagal approve: ' + err.message);
+      MySwal.fire({ ...swalBase(), title: 'Gagal', text: err.message, icon: 'error' });
     }
   };
 

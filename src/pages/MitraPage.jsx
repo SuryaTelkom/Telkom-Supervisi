@@ -67,7 +67,8 @@ export default function MitraPage() {
       closeModal();
       fetchMitra(); // Refresh tabel setelah menyimpan
     } catch (err) {
-      alert('Gagal menyimpan: ' + err.message);
+      const isDark = document.documentElement.classList.contains('dark');
+      MySwal.fire({ title: 'Gagal menyimpan', text: err.message, icon: 'error', background: isDark ? '#050E3C' : '#fff', buttonsStyling: false, confirmButtonText: 'Tutup', customClass: { popup: 'rounded-xl p-8', confirmButton: 'bg-gray-800 text-white px-5 py-2 rounded-lg text-sm font-medium' } });
     } finally {
       setSaving(false);
     }
@@ -96,7 +97,7 @@ export default function MitraPage() {
 
     if (result.isConfirmed) {
       const { error } = await supabase.from('mitra').delete().eq('id', item.id);
-      if (error) { alert('Gagal hapus: ' + error.message); return; }
+      if (error) { MySwal.fire({ title: 'Gagal hapus', text: error.message, icon: 'error', background: isDark ? '#050E3C' : '#fff', buttonsStyling: false, confirmButtonText: 'Tutup', customClass: { popup: 'rounded-xl p-8', confirmButton: 'bg-gray-800 text-white px-5 py-2 rounded-lg text-sm font-medium' } }); return; }
       fetchMitra();
     }
   };

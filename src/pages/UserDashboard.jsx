@@ -118,7 +118,8 @@ export default function UserDashboard() {
     const allowed = ['pdf', 'doc', 'docx', 'xls', 'xlsx'];
     const ext = file.name.split('.').pop().toLowerCase();
     if (!allowed.includes(ext)) {
-      alert('Format tidak didukung. Gunakan PDF, Word, atau Excel.');
+      const isDark = document.documentElement.classList.contains('dark');
+      MySwal.fire({ title: 'Format tidak didukung', text: 'Hanya PDF, Word, atau Excel yang diizinkan.', icon: 'error', background: isDark ? '#050E3C' : '#fff', buttonsStyling: false, confirmButtonText: 'Tutup', customClass: { popup: 'rounded-xl p-8', confirmButton: 'bg-gray-800 text-white px-5 py-2 rounded-lg text-sm font-medium' } });
       e.target.value = '';
       return;
     }
@@ -184,7 +185,8 @@ export default function UserDashboard() {
         showConfirmButton: false,
       });
     } catch (err) {
-      alert('Gagal upload ulang: ' + err.message);
+      const isDark = document.documentElement.classList.contains('dark');
+      MySwal.fire({ title: 'Gagal upload ulang', text: err.message, icon: 'error', background: isDark ? '#050E3C' : '#fff', buttonsStyling: false, confirmButtonText: 'Tutup', customClass: { popup: 'rounded-xl p-8', confirmButton: 'bg-gray-800 text-white px-5 py-2 rounded-lg text-sm font-medium' } });
     } finally {
       setReuploadLoading(false);
       e.target.value = '';
@@ -288,7 +290,8 @@ export default function UserDashboard() {
       // Update juga di list utama agar langsung sinkron
       setFiles(prev => prev.map(f => f.id === activeChatFile.id ? updatedFile : f));
     } catch (err) {
-      alert("Gagal mengirim pesan: " + err.message);
+      const isDark = document.documentElement.classList.contains('dark');
+      MySwal.fire({ title: 'Gagal kirim pesan', text: err.message, icon: 'error', background: isDark ? '#050E3C' : '#fff', buttonsStyling: false, confirmButtonText: 'Tutup', customClass: { popup: 'rounded-xl p-8', confirmButton: 'bg-gray-800 text-white px-5 py-2 rounded-lg text-sm font-medium' } });
     }
   };
 
@@ -301,7 +304,8 @@ export default function UserDashboard() {
       if (error) throw error;
       if (data?.signedUrl) setPreviewUrl(data.signedUrl);
     } catch (err) {
-      alert('Gagal memuat preview: ' + err.message);
+      const isDark = document.documentElement.classList.contains('dark');
+      MySwal.fire({ title: 'Gagal memuat PDF', text: err.message, icon: 'error', background: isDark ? '#050E3C' : '#fff', buttonsStyling: false, confirmButtonText: 'Tutup', customClass: { popup: 'rounded-xl p-8', confirmButton: 'bg-gray-800 text-white px-5 py-2 rounded-lg text-sm font-medium' } });
     } finally {
       setLoadingFileId(null);
     }

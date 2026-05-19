@@ -129,14 +129,15 @@ export default function UploadModal({ isOpen, onClose, onUploadSuccess }) {
 
       if (dbError) throw dbError;
 
-      setIsSuccess(true); 
+      setIsSuccess(true);
       setTimeout(() => {
-        onUploadSuccess(); 
-        onClose(); 
+        onUploadSuccess();
+        onClose();
       }, 2000);
 
     } catch (err) {
-      alert("Gagal Upload: " + err.message);
+      const isDark = document.documentElement.classList.contains('dark');
+      MySwal.fire({ title: 'Gagal Upload', text: err.message, icon: 'error', background: isDark ? '#050E3C' : '#fff', buttonsStyling: false, confirmButtonText: 'Tutup', customClass: { popup: 'rounded-xl p-8', confirmButton: 'bg-gray-800 text-white px-5 py-2 rounded-lg text-sm font-medium' } });
     } finally {
       setLoading(false);
     }

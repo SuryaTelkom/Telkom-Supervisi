@@ -78,7 +78,11 @@ export default function ExportModal({ isOpen, onClose }) {
     try {
       const { data, error } = await buildQuery();
       if (error) throw error;
-      if (!data || data.length === 0) { alert('Tidak ada data untuk diexport.'); setExporting(false); return; }
+      if (!data || data.length === 0) {
+        const isDark = document.documentElement.classList.contains('dark');
+        MySwal.fire({ title: 'Tidak ada data', text: 'Tidak ada data yang cocok untuk diexport.', icon: 'info', background: isDark ? '#050E3C' : '#fff', buttonsStyling: false, confirmButtonText: 'Tutup', customClass: { popup: 'rounded-xl p-8', confirmButton: 'bg-gray-800 text-white px-5 py-2 rounded-lg text-sm font-medium' } });
+        setExporting(false); return;
+      }
 
       const wb = XLSX.utils.book_new();
 
@@ -144,7 +148,8 @@ export default function ExportModal({ isOpen, onClose }) {
 
       onClose();
     } catch (err) {
-      alert('Gagal export: ' + err.message);
+      const isDark = document.documentElement.classList.contains('dark');
+      MySwal.fire({ title: 'Gagal export', text: err.message, icon: 'error', background: isDark ? '#050E3C' : '#fff', buttonsStyling: false, confirmButtonText: 'Tutup', customClass: { popup: 'rounded-xl p-8', confirmButton: 'bg-gray-800 text-white px-5 py-2 rounded-lg text-sm font-medium' } });
     } finally {
       setExporting(false);
     }
