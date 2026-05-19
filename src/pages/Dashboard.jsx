@@ -12,7 +12,7 @@ import { useState, useEffect } from 'react';
 import Sidebar from '../components/Sidebar';
 import UploadModal from '../components/UploadModal';
 import FileTable from '../components/FileTable';
-import { FileUp, Filter, Search, Trash2 } from 'lucide-react';
+import { FileUp, Filter, Search, Trash2, CheckCheck } from 'lucide-react';
 import SecurityPopup from '../components/SecurityPopup';
 import ActivityLog from '../components/ActivityLog';
 import NotificationCenter from '../components/NotificationCenter';
@@ -64,6 +64,7 @@ export default function Dashboard() {
     return () => clearInterval(timer);
   }, [direction, slides.length]);
 
+  // Hapus semua berkas yang dipilih sekaligus
   const handleBulkDelete = async () => {
     if (selectedIds.length === 0) return;
     const confirmHapus = window.confirm(`Hapus ${selectedIds.length} berkas terpilih?`);
@@ -83,6 +84,52 @@ export default function Dashboard() {
       setRefreshKey(prev => prev + 1);
     } catch (err) {
       alert("Gagal hapus: " + err.message);
+    }
+  };
+
+  // Approve semua berkas yang dipilih sekaligus (hanya berkas berstatus 'pending')
+  const handleBulkApprove = async () => {
+    if (selectedIds.length === 0) return;
+    const confirmApprove = window.confirm(
+      `Setujui ${selectedIds.length} berkas terpilih? Hanya berkas berstatus "Menunggu" yang akan diproses.`
+    );
+    if (!confirmApprove) return;
+
+    try {
+      // Ambil data berkas terpilih untuk cek status
+      const { data: selectedFiles, error: fetchError } = await supabase
+        .from('files')
+        .select('id, status')
+        .in('id', selectedIds)
+        .eq('status', 'pending');
+
+      if (fetchError) throw fetchError;
+
+      if (!selectedFiles || selectedFiles.length === 0) {
+        alert('Tidak ada berkas berstatus "Menunggu" di antara pilihan Anda.');
+        return;
+      }
+
+      const pendingIds = selectedFiles.map(f => f.id);
+
+      const { error: updateError } = await supabase
+        .from('files')
+        .update({ status: 'approved', supervisor_note: 'Dokumen telah disetujui.' })
+        .in('id', pendingIds);
+
+      if (updateError) throw updateError;
+
+      const skipped = selectedIds.length - pendingIds.length;
+      const msg = skipped > 0
+        ? `${pendingIds.length} berkas disetujui. ${skipped} berkas dilewati (bukan status pending).`
+        : `${pendingIds.length} berkas berhasil disetujui!`;
+
+      alert(msg);
+      setSelectedIds([]);
+      setIsSelectionMode(false);
+      setRefreshKey(prev => prev + 1);
+    } catch (err) {
+      alert('Gagal approve: ' + err.message);
     }
   };
 
@@ -129,13 +176,25 @@ export default function Dashboard() {
             </button>
 
             {selectedIds.length > 0 && (
-              <button 
-                onClick={handleBulkDelete}
-                className="bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 px-4 py-2 rounded-lg font-medium text-sm flex items-center gap-2 hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors"
-              >
-                <Trash2 size={16} />
-                <span>Hapus ({selectedIds.length})</span>
-              </button>
+              <>
+                {/* Tombol Batch Approve — approve semua berkas terpilih sekaligus */}
+                <button
+                  onClick={handleBulkApprove}
+                  className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 px-4 py-2 rounded-lg font-medium text-sm flex items-center gap-2 hover:bg-green-600 hover:text-white dark:hover:bg-green-600 dark:hover:text-white transition-all"
+                >
+                  <CheckCheck size={16} />
+                  <span>Setujui ({selectedIds.length})</span>
+                </button>
+
+                {/* Tombol Batch Delete — hapus semua berkas terpilih sekaligus */}
+                <button 
+                  onClick={handleBulkDelete}
+                  className="bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 px-4 py-2 rounded-lg font-medium text-sm flex items-center gap-2 hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors"
+                >
+                  <Trash2 size={16} />
+                  <span>Hapus ({selectedIds.length})</span>
+                </button>
+              </>
             )}
 
             <button 
