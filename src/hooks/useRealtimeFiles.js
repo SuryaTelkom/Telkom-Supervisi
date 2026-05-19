@@ -69,10 +69,19 @@ export function useRealtimeFiles() {
         'postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'files' },
         (payload) => {
-          // Abaikan jika ini hanya update pesan chat (status rejected dan note diawali dengan '[')
-          const isChatUpdate = payload.new?.status === 'rejected' && payload.new?.supervisor_note?.trim().startsWith('[');
-          if (!isChatUpdate) {
-            // Status berkas diperbarui (approve/reject)
+          const status = payload.new?.status;
+          const note = payload.new?.supervisor_note?.trim() || '';
+          
+          // Chat baru/obrolan ditandai dengan format JSON array [ ... ]
+          const isChat = note.startsWith('[');
+
+          // Kita HANYA ingin notifikasi jika ada perubahan status berkas:
+          // 1. Status disetujui (approved)
+          // 2. Status menunggu/reupload (pending)
+          // 3. Status ditolak pertama kali (rejected) dengan catatan non-chat
+          const shouldNotify = status === 'approved' || status === 'pending' || (status === 'rejected' && !isChat);
+
+          if (shouldNotify) {
             addNotification('update', payload);
           }
         }
