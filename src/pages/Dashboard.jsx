@@ -1,11 +1,25 @@
+// ============================================================
+// Dashboard.jsx — Halaman utama admin
+// Fitur: slider banner informatif, pencarian & filter berkas,
+// tabel daftar berkas dengan aksi approve/reject/reupload,
+// riwayat aktivitas terbaru, dan upload berkas baru.
+// Hanya bisa diakses oleh pengguna dengan role 'admin'.
+// Pop-up keamanan muncul sekali setiap sesi baru.
+// ============================================================
+
 import { useState, useEffect } from 'react';
 import Sidebar from '../components/Sidebar'; 
 import UploadModal from '../components/UploadModal';
 import FileTable from '../components/FileTable';
 import { FileUp, Filter, Search, Trash2 } from 'lucide-react';
+import SecurityPopup from '../components/SecurityPopup';
+import ActivityLog from '../components/ActivityLog';
 import { supabase } from '../lib/supabase';
 
 export default function Dashboard() {
+  const [showSecurityPopup, setShowSecurityPopup] = useState(
+    () => !sessionStorage.getItem('security_popup_shown')
+  );
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
   const [currentFilter, setCurrentFilter] = useState('all');
@@ -61,7 +75,8 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="flex min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="flex h-screen overflow-hidden bg-gray-50 dark:bg-gray-900">
+      {showSecurityPopup && <SecurityPopup onClose={() => setShowSecurityPopup(false)} />}
       <Sidebar />
 
       <main className="flex-1 p-6 pb-24 overflow-y-auto pt-20 lg:pt-6">
@@ -144,7 +159,7 @@ export default function Dashboard() {
         </div>
 
         {/* IMAGE SLIDER */}
-        <div className="w-full mb-8 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700 shadow-sm bg-gray-100 dark:bg-gray-800">
+        <div className="relative w-full mb-8 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700 shadow-sm bg-gray-100 dark:bg-gray-800">
           <div className="relative w-full pb-[33.33%] h-0">
             <div 
               className="absolute inset-0 flex h-full transition-transform duration-500"
@@ -177,9 +192,9 @@ export default function Dashboard() {
         </div>
 
         {/* FILE TABLE */}
-        <div>
-          <FileTable 
-            refreshKey={refreshKey} 
+        <div className="mb-6">
+          <FileTable
+            refreshKey={refreshKey}
             filterStatus={currentFilter}
             searchQuery={searchQuery}
             isSelectionMode={isSelectionMode}
@@ -188,7 +203,12 @@ export default function Dashboard() {
           />
         </div>
 
-        <UploadModal 
+        {/* ACTIVITY LOG */}
+        <div className="mb-6">
+          <ActivityLog limit={20} />
+        </div>
+
+        <UploadModal
           isOpen={isModalOpen} 
           onClose={() => setIsModalOpen(false)} 
           onUploadSuccess={() => setRefreshKey(prev => prev + 1)} 

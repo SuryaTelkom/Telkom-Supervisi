@@ -1,17 +1,15 @@
+// ============================================================
+// Sidebar.jsx — Navigasi utama aplikasi (kiri layar)
+// Menangani: navigasi antar halaman, toggle dark/light mode,
+// konfirmasi logout, tampilan berbeda antara admin dan user,
+// serta drawer menu untuk tampilan mobile (hamburger).
+// ============================================================
+
 import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-  LayoutDashboard,
-  Users,
-  LogOut,
-  HardDrive,
-  BarChart3,
-  Sun,
-  Moon,
-  Menu,
-  X,
-  Shield,
-  UserCircle2
+  LayoutDashboard, Users, LogOut, HardDrive,
+  BarChart3, Sun, Moon, Menu, X, ShieldCheck, UserCircle2
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
@@ -22,18 +20,22 @@ const MySwal = withReactContent(Swal);
 
 export default function Sidebar() {
   const location = useLocation();
-  const navigate = useNavigate();
-  const activePage = location.pathname;
-  const { isAdmin, role } = useAuth();
+  const navigate  = useNavigate();
+  const { role }  = useAuth();
+  const isAdmin   = role === 'admin';
+  const activePage = location.pathname; // Path aktif untuk highlight menu
 
+  // State dark mode — baca dari localStorage, fallback ke preferensi sistem
   const [isDark, setIsDark] = useState(() => {
     const saved = localStorage.getItem('theme');
     if (saved) return saved === 'dark';
     return window.matchMedia('(prefers-color-scheme: dark)').matches;
   });
 
+  // State drawer mobile — false = tertutup, true = terbuka
   const [isOpen, setIsOpen] = useState(false);
 
+  // Terapkan/hapus class 'dark' ke <html> setiap kali isDark berubah
   useEffect(() => {
     const root = window.document.documentElement;
     if (isDark) {
@@ -45,54 +47,76 @@ export default function Sidebar() {
     }
   }, [isDark]);
 
-  useEffect(() => { setIsOpen(false); }, [location.pathname]);
-
+  // Tutup drawer otomatis saat user berpindah halaman (mobile)
   useEffect(() => {
-    const handleResize = () => { if (window.innerWidth >= 1024) setIsOpen(false); };
+    setIsOpen(false);
+  }, [location.pathname]);
+
+  // Tutup drawer otomatis saat layar diperlebar ke ukuran desktop
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 1024) setIsOpen(false);
+    };
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  // Kunci scroll body saat drawer mobile terbuka agar halaman tidak ikut scroll
   useEffect(() => {
     document.body.style.overflow = isOpen ? 'hidden' : '';
     return () => { document.body.style.overflow = ''; };
   }, [isOpen]);
 
+  // Proses logout dengan konfirmasi SweetAlert
   const handleLogout = async () => {
+    const isDarkMode = document.documentElement.classList.contains('dark');
     MySwal.fire({
-      title: <span className="text-gray-800 dark:text-white font-bold text-lg">Yakin ingin keluar?</span>,
-      html: <p className="text-gray-600 dark:text-gray-400 text-sm">Sesi kamu akan berakhir. Sampai jumpa!</p>,
+      title: <span className="text-gray-800 dark:text-white font-black text-xl tracking-tight">Yakin ingin keluar?</span>,
+      html: <p className="text-gray-500 dark:text-gray-400 font-medium text-center text-sm">Sesi kamu akan berakhir, Daf. Sampai jumpa lagi!</p>,
       icon: 'question',
       showCancelButton: true,
-      confirmButtonText: 'Ya, Keluar',
-      cancelButtonText: 'Batal',
+      confirmButtonText: 'YA, KELUAR',
+      cancelButtonText: 'BATAL',
       customClass: {
-        confirmButton: 'bg-red-600 text-white px-6 py-2.5 rounded-lg font-semibold text-sm hover:bg-red-700 transition-colors',
-        cancelButton: 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 px-6 py-2.5 rounded-lg font-semibold text-sm transition-colors',
-        popup: 'rounded-lg p-6 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700',
+        confirmButton: 'bg-[#DC0000] text-white px-7 py-3 rounded-xl font-black uppercase text-xs tracking-widest hover:bg-[#b50000] transition-all shadow-lg shadow-red-100 dark:shadow-none ml-3',
+        cancelButton: 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 px-7 py-3 rounded-xl font-bold uppercase text-xs tracking-widest transition-all',
+        popup: 'rounded-2xl p-8 bg-white dark:bg-[#050E3C] border border-slate-200 dark:border-white/10 shadow-2xl',
       },
       buttonsStyling: false,
+      background: isDarkMode ? '#050E3C' : '#ffffff',
+      backdrop: `rgba(5,14,60,0.5) backdrop-blur-sm`,
     }).then(async (result) => {
       if (result.isConfirmed) {
+        // Hapus flag popup keamanan agar muncul lagi di login berikutnya
+        sessionStorage.removeItem('security_popup_shown');
         await supabase.auth.signOut();
         navigate('/login');
       }
     });
   };
 
-  // ── Nav items ──
-  const navItems = [
-    { key: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { key: '/mitra', label: 'Daftar Mitra', icon: Users },
-    { key: '/storage', label: 'Storage', icon: HardDrive },
+  // Menu navigasi admin — akses ke seluruh fitur
+  const adminNavItems = [
+    { key: '/dashboard', label: 'Dashboard',     icon: LayoutDashboard },
+    { key: '/mitra',     label: 'Daftar Mitra',  icon: Users },
+    { key: '/storage',   label: 'Storage',        icon: HardDrive },
     { key: '/statistik', label: 'Work Statistik', icon: BarChart3 },
   ];
 
-  // Konten sidebar (dipakai ulang di desktop & mobile drawer)
+  // Menu navigasi user biasa — akses terbatas
+  const userNavItems = [
+    { key: '/user-dashboard', label: 'Dashboard',     icon: LayoutDashboard },
+    { key: '/statistik',      label: 'Work Statistik', icon: BarChart3 },
+  ];
+
+  // Pilih menu berdasarkan role yang sedang login
+  const navItems = isAdmin ? adminNavItems : userNavItems;
+
+  // Komponen isi sidebar (dipakai ulang untuk desktop dan mobile)
   const SidebarContent = () => (
     <div className="flex flex-col h-full">
 
-      {/* LOGO AREA */}
+      {/* Logo aplikasi + tombol tutup (mobile only) */}
       <div className="px-6 pt-6 pb-4 flex items-center justify-between">
         <div>
           <h1 className="text-lg font-bold flex items-center gap-1">
@@ -109,27 +133,25 @@ export default function Sidebar() {
         </button>
       </div>
 
-      {/* ROLE BADGE */}
-      {role && (
-        <div className="mx-3 mb-4 px-3 py-2 rounded-lg border flex items-center gap-2 bg-gray-50 dark:bg-gray-700 border-gray-200 dark:border-gray-600">
-          {isAdmin ? (
-            <Shield size={14} className="text-red-600 shrink-0" />
-          ) : (
-            <UserCircle2 size={14} className="text-gray-400 shrink-0" />
-          )}
+      {/* Badge role — menampilkan apakah pengguna adalah admin atau user */}
+      <div className="px-3 mb-3">
+        <div className="flex items-center gap-3 px-3 py-3 rounded-lg bg-gray-100 dark:bg-gray-700/60">
+          {isAdmin
+            ? <ShieldCheck size={18} className="text-red-500 shrink-0" />
+            : <UserCircle2 size={18} className="text-blue-400 shrink-0" />
+          }
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Role</p>
-            <p className={`text-xs font-bold uppercase ${isAdmin ? 'text-red-600' : 'text-gray-600 dark:text-gray-300'}`}>
-              {isAdmin ? 'Admin' : 'User'}
-            </p>
+            <p className="text-[9px] font-black uppercase tracking-widest text-gray-400 dark:text-gray-500">Role</p>
+            <p className="text-xs font-black uppercase text-gray-900 dark:text-white">{role || 'user'}</p>
           </div>
         </div>
-      )}
+      </div>
 
-      {/* NAV */}
+      {/* Daftar menu navigasi — highlight otomatis pada halaman aktif */}
       <nav className="flex-1 px-3 space-y-1">
         {navItems.map((item) => {
           const Icon = item.icon;
+          // Aktif jika path sama persis atau dimulai dengan key menu
           const isActive = activePage === item.key || activePage.startsWith(`${item.key}/`);
           return (
             <Link
@@ -148,8 +170,9 @@ export default function Sidebar() {
         })}
       </nav>
 
-      {/* FOOTER */}
+      {/* Footer sidebar: toggle tema dan tombol keluar */}
       <div className="px-3 pb-4 pt-3 border-t border-gray-200 dark:border-gray-700 space-y-1">
+        {/* Toggle dark/light mode */}
         <button
           onClick={() => setIsDark(!isDark)}
           className="flex items-center gap-3 px-3 py-2.5 w-full text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors text-sm"
@@ -162,6 +185,7 @@ export default function Sidebar() {
           </span>
         </button>
 
+        {/* Tombol logout */}
         <button
           onClick={handleLogout}
           className="flex items-center gap-3 px-3 py-2.5 w-full text-gray-600 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors text-sm"
@@ -175,7 +199,7 @@ export default function Sidebar() {
 
   return (
     <>
-      {/* HAMBURGER BUTTON */}
+      {/* Tombol hamburger — hanya tampil di mobile */}
       <button
         onClick={() => setIsOpen(true)}
         className="lg:hidden fixed top-4 left-4 z-50 p-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-md text-gray-900 dark:text-white transition-colors hover:bg-gray-50 dark:hover:bg-gray-700"
@@ -184,7 +208,7 @@ export default function Sidebar() {
         <Menu size={20} />
       </button>
 
-      {/* OVERLAY */}
+      {/* Overlay gelap di belakang drawer mobile saat terbuka */}
       {isOpen && (
         <div
           onClick={() => setIsOpen(false)}
@@ -192,12 +216,12 @@ export default function Sidebar() {
         />
       )}
 
-      {/* SIDEBAR DESKTOP */}
+      {/* Sidebar desktop — selalu terlihat, posisi sticky di kiri */}
       <aside className="hidden lg:flex w-64 flex-shrink-0 bg-white dark:bg-gray-800 h-screen border-r border-gray-200 dark:border-gray-700 sticky top-0 z-10 flex-col">
         <SidebarContent />
       </aside>
 
-      {/* SIDEBAR MOBILE */}
+      {/* Sidebar mobile — drawer yang geser dari kiri */}
       <aside
         className={`lg:hidden fixed top-0 left-0 h-full w-72 z-50 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 shadow-lg flex flex-col transition-transform duration-300 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'

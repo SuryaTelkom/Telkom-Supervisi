@@ -1,3 +1,12 @@
+// ============================================================
+// UserDashboard.jsx — Halaman berkas milik user
+// Menampilkan daftar berkas yang telah diunggah oleh user,
+// lengkap dengan status (menunggu/disetujui/dikembalikan),
+// preview PDF, dan catatan revisi dari supervisor.
+// Hanya bisa diakses oleh pengguna dengan role 'user'.
+// Pop-up keamanan muncul sekali setiap sesi baru.
+// ============================================================
+
 import { useState, useEffect } from 'react';
 import Sidebar from '../components/Sidebar';
 import UploadModal from '../components/UploadModal';
@@ -7,9 +16,13 @@ import {
   FileUp, FileText, Loader2, Maximize2, Clock,
   CheckCircle2, XCircle, Search, Upload
 } from 'lucide-react';
+import SecurityPopup from '../components/SecurityPopup';
 
 export default function UserDashboard() {
   const { session } = useAuth();
+  const [showSecurityPopup, setShowSecurityPopup] = useState(
+    () => !sessionStorage.getItem('security_popup_shown')
+  );
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [files, setFiles] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -90,63 +103,47 @@ export default function UserDashboard() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#F4F6FB] dark:bg-[#050E3C] transition-colors duration-300">
+    <div className="flex h-screen overflow-hidden bg-gray-50 dark:bg-[#050E3C]">
+      {showSecurityPopup && <SecurityPopup onClose={() => setShowSecurityPopup(false)} />}
       <Sidebar />
 
-      {/* Ambient BG */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-        <div className="absolute top-[-15%] right-[-5%] w-[45%] h-[45%] rounded-full bg-[#DC0000]/5 blur-[120px]" />
-        <div className="absolute bottom-[-10%] left-[15%] w-[35%] h-[35%] rounded-full bg-[#002455]/8 blur-[100px]" />
-      </div>
-
-      <main className="flex-1 p-6 lg:p-8 pb-24 overflow-y-auto pt-16 lg:pt-8 relative z-10">
+      <main className="flex-1 overflow-y-auto">
+        <div className="max-w-3xl mx-auto px-6 py-8 pt-16 lg:pt-8">
 
         {/* HEADER */}
-        <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div>
-            <div className="flex items-center gap-3 mb-1">
-              <div className="h-6 w-1 rounded-full bg-[#DC0000]" />
-              <h2 className="text-2xl font-black text-[#050E3C] dark:text-white tracking-tight uppercase">
-                Berkas Saya
-              </h2>
-            </div>
-            <p className="text-sm text-slate-400 font-medium ml-4">
-              Upload dan pantau status berkas supervisi kamu.
-            </p>
+            <h1 className="text-xl font-bold text-gray-900 dark:text-white tracking-tight">Berkas Saya</h1>
+            <p className="text-sm text-gray-400 mt-0.5">Upload dan pantau status berkas supervisi.</p>
           </div>
-
           <button
             onClick={() => setIsModalOpen(true)}
-            className="self-start sm:self-auto bg-[#DC0000] text-white px-6 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 hover:bg-[#b50000] transition-all shadow-lg shadow-[#DC0000]/25"
+            className="self-start sm:self-auto bg-[#DC0000] text-white px-4 py-2 rounded-lg font-medium text-sm flex items-center gap-2 hover:bg-[#b50000] transition-colors"
           >
-            <FileUp size={17} strokeWidth={2.5} />
+            <FileUp size={15} />
             Upload Berkas
           </button>
-        </header>
+        </div>
 
         {/* STATS */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-7">
+        <div className="grid grid-cols-4 gap-px bg-gray-200 dark:bg-white/10 rounded-xl overflow-hidden mb-7">
           {[
-            { key: 'all', label: 'Total', color: '#050E3C' },
-            { key: 'pending', label: 'Menunggu', color: '#f59e0b' },
-            { key: 'approved', label: 'Disetujui', color: '#10b981' },
-            { key: 'rejected', label: 'Ditolak', color: '#DC0000' },
+            { key: 'all', label: 'Total', color: 'text-gray-900 dark:text-white' },
+            { key: 'pending', label: 'Menunggu', color: 'text-amber-500' },
+            { key: 'approved', label: 'Disetujui', color: 'text-emerald-500' },
+            { key: 'rejected', label: 'Ditolak', color: 'text-[#DC0000]' },
           ].map(({ key, label, color }) => (
             <button
               key={key}
               onClick={() => setFilterStatus(key)}
-              className={`p-5 rounded-2xl border text-left transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 ${
+              className={`px-4 py-4 text-left transition-colors ${
                 filterStatus === key
-                  ? 'border-[#DC0000]/40 bg-white dark:bg-white/8 ring-2 ring-[#DC0000]/15'
-                  : 'border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-white/5'
+                  ? 'bg-gray-100 dark:bg-white/15'
+                  : 'bg-white dark:bg-[#0a1a4e] hover:bg-gray-50 dark:hover:bg-white/10'
               }`}
             >
-              <p className="text-2xl font-black tabular-nums" style={{ color }}>
-                {counts[key]}
-              </p>
-              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">
-                {label}
-              </p>
+              <p className={`text-xl font-bold tabular-nums ${color}`}>{counts[key]}</p>
+              <p className="text-[10px] text-gray-400 uppercase tracking-wide mt-0.5">{label}</p>
             </button>
           ))}
         </div>
@@ -165,69 +162,58 @@ export default function UserDashboard() {
 
         {/* FILE LIST */}
         {loading ? (
-          <div className="flex justify-center items-center h-64">
-            <Loader2 className="animate-spin text-[#DC0000]" size={40} />
+          <div className="flex justify-center items-center h-48">
+            <Loader2 className="animate-spin text-[#DC0000]" size={28} />
           </div>
         ) : files.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-64 text-center gap-4">
-            <div className="p-6 bg-white/80 dark:bg-white/5 rounded-2xl border border-slate-200/80 dark:border-white/10">
-              <Upload size={40} className="text-slate-300 dark:text-slate-600" />
-            </div>
+          <div className="flex flex-col items-center justify-center h-48 text-center gap-3">
+            <Upload size={32} className="text-gray-300 dark:text-gray-600" />
             <div>
-              <p className="font-black text-slate-400 uppercase tracking-widest text-xs">Belum ada berkas</p>
-              <p className="text-slate-400 text-sm mt-1">Klik "Upload Berkas" untuk mulai mengirim dokumen.</p>
+              <p className="font-medium text-gray-400 text-sm">Belum ada berkas</p>
+              <p className="text-gray-400 text-xs mt-0.5">Klik "Upload Berkas" untuk mulai mengirim dokumen.</p>
             </div>
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-2">
             {files.map((file) => {
               const st = statusConfig[file.status] || statusConfig.pending;
-              const Icon = st.icon;
               return (
                 <div
                   key={file.id}
-                  className="bg-white/80 dark:bg-white/5 backdrop-blur-sm rounded-2xl p-5 border border-slate-200/80 dark:border-white/10 shadow-sm hover:shadow-md transition-all flex items-center gap-4"
+                  className="bg-white dark:bg-white/5 rounded-xl p-4 border border-gray-200 dark:border-white/10 flex items-center gap-4 hover:border-gray-300 dark:hover:border-white/20 transition-colors"
                 >
                   {/* File icon */}
-                  <div className="p-3 bg-[#DC0000]/10 dark:bg-[#DC0000]/15 text-[#DC0000] rounded-xl shrink-0">
-                    <FileText size={22} />
+                  <div className="p-2.5 bg-red-50 dark:bg-[#DC0000]/15 text-[#DC0000] rounded-lg shrink-0">
+                    <FileText size={18} />
                   </div>
 
                   {/* Info */}
                   <div className="flex-1 min-w-0">
-                    <p className="font-bold text-[#050E3C] dark:text-slate-200 text-sm truncate mb-1">
+                    <p className="font-medium text-gray-900 dark:text-gray-200 text-sm truncate">
                       {file.file_name}
                     </p>
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
-                      <span>{file.mitra?.nama_mitra || '-'}</span>
-                      <span>•</span>
-                      <span>{new Date(file.created_at).toLocaleDateString('id-ID')}</span>
-                    </div>
-
-                    {/* Catatan revisi */}
+                    <p className="text-xs text-gray-400 mt-0.5">
+                      {file.mitra?.nama_mitra || '-'} · {new Date(file.created_at).toLocaleDateString('id-ID')}
+                    </p>
                     {file.status === 'rejected' && file.supervisor_note && (
-                      <div className="mt-2 text-xs text-[#DC0000] font-semibold bg-[#DC0000]/8 dark:bg-[#DC0000]/15 px-3 py-2 rounded-xl border border-[#DC0000]/15">
-                        📝 {file.supervisor_note}
-                      </div>
+                      <p className="mt-1.5 text-xs text-[#DC0000] bg-red-50 dark:bg-[#DC0000]/10 px-3 py-1.5 rounded-lg border border-red-100 dark:border-[#DC0000]/20">
+                        {file.supervisor_note}
+                      </p>
                     )}
                   </div>
 
-                  {/* Status badge */}
-                  <div className="flex flex-col items-end gap-2 shrink-0">
-                    <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider ${st.cls}`}>
+                  {/* Status + preview */}
+                  <div className="flex flex-col items-end gap-1.5 shrink-0">
+                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-semibold uppercase tracking-wide ${st.cls}`}>
                       <span className={`w-1.5 h-1.5 rounded-full ${st.dot}`} />
                       {st.label}
                     </span>
-
-                    {/* Preview button */}
                     <button
                       onClick={() => handleOpenPreview(file.file_path, file.id)}
-                      className="text-[10px] text-[#DC0000] font-black hover:underline uppercase tracking-wider flex items-center gap-1"
+                      className="text-[10px] text-[#DC0000] font-medium hover:underline flex items-center gap-1"
                     >
-                      {loadingFileId === file.id
-                        ? <Loader2 size={11} className="animate-spin" />
-                        : <Maximize2 size={11} />}
-                      LIHAT PDF
+                      {loadingFileId === file.id ? <Loader2 size={10} className="animate-spin" /> : <Maximize2 size={10} />}
+                      Lihat PDF
                     </button>
                   </div>
                 </div>
@@ -235,6 +221,7 @@ export default function UserDashboard() {
             })}
           </div>
         )}
+        </div>
       </main>
 
       {/* MODAL PREVIEW PDF */}

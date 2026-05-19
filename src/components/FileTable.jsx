@@ -1,26 +1,39 @@
+// ============================================================
+// FileTable.jsx — Tabel daftar berkas untuk halaman admin
+// Menampilkan semua berkas yang diupload oleh user, lengkap
+// dengan fitur: approve, reject (+ catatan), upload ulang,
+// preview PDF, dan lihat catatan revisi.
+// Props:
+//   refreshKey      — angka yang berubah saat perlu refresh data
+//   filterStatus    — filter status: 'all' | 'pending' | 'approved' | 'rejected'
+//   searchQuery     — kata kunci pencarian nama file
+//   isSelectionMode — aktifkan mode pilih banyak berkas
+//   selectedIds     — array ID berkas yang dipilih
+//   setSelectedIds  — fungsi untuk update pilihan
+// ============================================================
+
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { FileText, Loader2, Check, X, Maximize2, FileUp, Upload } from 'lucide-react';
-
-// --- IMPORT SWEETALERT2 ---
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
 
 const MySwal = withReactContent(Swal);
 
 export default function FileTable({ refreshKey, filterStatus, searchQuery, isSelectionMode, selectedIds, setSelectedIds }) {
-  const [files, setFiles] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [loadingFileId, setLoadingFileId] = useState(null);
-  
-  // State Modals
-  const [previewUrl, setPreviewUrl] = useState(null);
-  const [noteModal, setNoteModal] = useState({ isOpen: false, note: '', fileName: '' });
-  
-  // State Upload Ulang
-  const [reuploadFile, setReuploadFile] = useState(null);
-  const [uploading, setUploading] = useState(false);
+  const [files, setFiles]               = useState([]);
+  const [loading, setLoading]           = useState(true);
+  const [loadingFileId, setLoadingFileId] = useState(null); // ID file yang sedang di-preview
 
+  // State untuk modal preview PDF
+  const [previewUrl, setPreviewUrl] = useState(null);
+  // State untuk modal catatan revisi (supervisor_note)
+  const [noteModal, setNoteModal]   = useState({ isOpen: false, note: '', fileName: '' });
+  // State untuk modal upload ulang berkas yang ditolak
+  const [reuploadFile, setReuploadFile] = useState(null);
+  const [uploading, setUploading]       = useState(false);
+
+  // Ambil daftar berkas dari Supabase dengan filter dan pencarian
   const fetchFiles = async () => {
     setLoading(true);
     try {
@@ -29,7 +42,9 @@ export default function FileTable({ refreshKey, filterStatus, searchQuery, isSel
         .select(`*, mitra (nama_mitra), supervisor_note`)
         .order('created_at', { ascending: false });
 
+      // Terapkan filter status jika bukan 'all'
       if (filterStatus !== 'all') query = query.eq('status', filterStatus);
+      // Terapkan pencarian nama file (case-insensitive)
       if (searchQuery) query = query.ilike('file_name', `%${searchQuery}%`);
 
       const { data, error } = await query;
@@ -42,6 +57,7 @@ export default function FileTable({ refreshKey, filterStatus, searchQuery, isSel
     }
   };
 
+  // Refresh otomatis setiap kali filter, pencarian, atau refreshKey berubah
   useEffect(() => { fetchFiles(); }, [refreshKey, filterStatus, searchQuery]);
 
   // --- LOGIC APPROVE ---
@@ -176,7 +192,7 @@ export default function FileTable({ refreshKey, filterStatus, searchQuery, isSel
   };
 
   if (loading) return (
-    <div className="flex justify-center items-center h-64 bg-white/80 dark:bg-white/5 backdrop-blur-sm rounded-2xl border border-slate-200/80 dark:border-white/10 transition-colors">
+    <div className="flex justify-center items-center h-64 bg-white dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 transition-colors">
       <Loader2 className="animate-spin text-[#DC0000]" size={40} />
     </div>
   );
@@ -186,7 +202,7 @@ export default function FileTable({ refreshKey, filterStatus, searchQuery, isSel
       {files.map((file) => (
         <div 
           key={file.id} 
-          className={`bg-white/80 dark:bg-white/5 backdrop-blur-sm rounded-2xl p-5 border shadow-sm transition-all ${
+          className={`bg-white dark:bg-white/5 rounded-xl p-5 border transition-colors ${
             selectedIds.includes(file.id) 
               ? 'border-[#DC0000]/50 ring-2 ring-[#DC0000]/15' 
               : 'border-slate-200/80 dark:border-white/10'
@@ -240,7 +256,7 @@ export default function FileTable({ refreshKey, filterStatus, searchQuery, isSel
           </div>
 
           {/* Info Mitra dan Status */}
-          <div className="grid grid-cols-2 gap-4 mb-4 p-4 bg-slate-50/80 dark:bg-white/5 rounded-xl border border-slate-100/80 dark:border-white/8">
+          <div className="grid grid-cols-2 gap-4 mb-4 p-4 bg-gray-50 dark:bg-white/5 rounded-lg border border-gray-100 dark:border-white/8">
             <div>
               <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">MITRA</p>
               <p className="text-sm font-bold text-[#050E3C] dark:text-slate-300">

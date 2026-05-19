@@ -1,3 +1,15 @@
+// ============================================================
+// UploadModal.jsx — Modal form upload berkas supervisi
+// Digunakan oleh admin dan user untuk mengunggah dokumen.
+// Validasi: tipe file (PDF/Word/Excel) dan ukuran max 100 MB.
+// Alur: pilih mitra → pilih file → validasi → upload ke
+// Supabase Storage → simpan metadata ke tabel 'files'.
+// Props:
+//   isOpen          — boolean tampil/sembunyikan modal
+//   onClose         — fungsi menutup modal
+//   onUploadSuccess — callback setelah upload berhasil (untuk refresh data)
+// ============================================================
+
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { X, Loader2, Upload, Check, Trash2 } from 'lucide-react';
@@ -7,15 +19,15 @@ import withReactContent from 'sweetalert2-react-content';
 const MySwal = withReactContent(Swal);
 
 export default function UploadModal({ isOpen, onClose, onUploadSuccess }) {
-  const [file, setFile] = useState(null);
-  const [mitraId, setMitraId] = useState('');
-  const [mitraOptions, setMitraOptions] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [fetchingMitra, setFetchingMitra] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
+  const [file, setFile]                 = useState(null);       // File yang dipilih user
+  const [mitraId, setMitraId]           = useState('');         // ID mitra tujuan upload
+  const [mitraOptions, setMitraOptions] = useState([]);         // Daftar opsi mitra dari DB
+  const [loading, setLoading]           = useState(false);      // Status proses upload
+  const [fetchingMitra, setFetchingMitra] = useState(false);    // Status loading daftar mitra
+  const [isSuccess, setIsSuccess]       = useState(false);      // Tampilkan layar sukses
 
-  // --- CONFIG VALIDASI ---
-  const MAX_FILE_SIZE = 100 * 1024 * 1024; // 100 MB
+  // Aturan validasi file yang diterima sistem
+  const MAX_FILE_SIZE = 100 * 1024 * 1024; // Batas ukuran: 100 MB
   const ALLOWED_EXTENSIONS = ['pdf', 'doc', 'docx', 'xls', 'xlsx'];
   const ALLOWED_MIME_TYPES = [
     'application/pdf',

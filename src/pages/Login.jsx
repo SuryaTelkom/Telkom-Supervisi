@@ -1,17 +1,25 @@
+// ============================================================
+// Login.jsx — Halaman autentikasi pengguna
+// Menangani proses login menggunakan Supabase Auth.
+// Setelah berhasil login, pengguna diarahkan ke /dashboard.
+// Latar belakang halaman ini selalu putih (tidak mengikuti dark mode).
+// ============================================================
+
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { Eye, EyeOff, Lock, Mail, Loader2, CheckCircle2, AlertCircle } from 'lucide-react'
 
 export default function Login() {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
-  const [loading, setLoading] = useState(false)
-  const [success, setSuccess] = useState(false)
-  const [errorMsg, setErrorMsg] = useState('')
+  const [email, setEmail]               = useState('')
+  const [password, setPassword]         = useState('')
+  const [showPassword, setShowPassword] = useState(false)  // Toggle visibilitas password
+  const [loading, setLoading]           = useState(false)  // Status proses login
+  const [success, setSuccess]           = useState(false)  // Tampilkan layar sukses
+  const [errorMsg, setErrorMsg]         = useState('')     // Pesan error dari Supabase
   const navigate = useNavigate()
 
+  // Kirim kredensial ke Supabase Auth untuk diverifikasi
   const handleLogin = async (e) => {
     e.preventDefault()
     setLoading(true)
@@ -19,18 +27,21 @@ export default function Login() {
     const { error } = await supabase.auth.signInWithPassword({ email, password })
 
     if (error) {
+      // Tampilkan pesan error jika login gagal
       setErrorMsg(error.message)
       setLoading(false)
     } else {
+      // Login berhasil — tampilkan layar sukses lalu redirect ke dashboard
       setLoading(false)
       setSuccess(true)
       setTimeout(() => navigate('/dashboard'), 2000)
     }
   }
 
+  // Layar transisi setelah login berhasil (tampil 2 detik sebelum redirect)
   if (success) {
     return (
-      <div className="min-h-screen bg-gray-900 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-white flex items-center justify-center p-4">
         <div className="max-w-md w-full bg-white dark:bg-gray-800 rounded-xl border border-gray-300 dark:border-gray-700 shadow-lg p-8 flex flex-col items-center text-center">
           <div className="w-14 h-14 bg-green-100 dark:bg-green-900/30 border border-green-200 dark:border-green-800 rounded-lg flex items-center justify-center mb-4">
             <CheckCircle2 className="w-7 h-7 text-green-600 dark:text-green-400" />
@@ -43,13 +54,15 @@ export default function Login() {
     )
   }
 
+  // Tampilan form login utama
   return (
-    <div className="min-h-screen bg-gray-900 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-white flex items-center justify-center p-4">
       <div className="max-w-md w-full">
-        {/* CARD */}
+
+        {/* Card form login */}
         <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-300 dark:border-gray-700 shadow-lg p-8">
-          
-          {/* LOGO */}
+
+          {/* Logo dan judul sistem */}
           <div className="mb-8 text-center">
             <div className="inline-flex items-center gap-0.5 mb-4">
               <span className="text-xl font-bold text-gray-900 dark:text-white">TELKOM</span>
@@ -61,7 +74,7 @@ export default function Login() {
             </p>
           </div>
 
-          {/* ERROR */}
+          {/* Notifikasi error login */}
           {errorMsg && (
             <div className="flex items-center gap-2 bg-red-100 dark:bg-red-900/20 border border-red-300 dark:border-red-800 text-red-600 dark:text-red-400 text-xs font-semibold rounded-lg px-3 py-2 mb-5">
               <AlertCircle className="w-4 h-4 flex-shrink-0" />
@@ -70,7 +83,8 @@ export default function Login() {
           )}
 
           <form onSubmit={handleLogin} className="space-y-4">
-            {/* EMAIL */}
+
+            {/* Input email */}
             <div>
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
                 Email
@@ -88,7 +102,7 @@ export default function Login() {
               </div>
             </div>
 
-            {/* PASSWORD */}
+            {/* Input password dengan toggle show/hide */}
             <div>
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
                 Password
@@ -103,6 +117,7 @@ export default function Login() {
                   onChange={(e) => setPassword(e.target.value)}
                   required
                 />
+                {/* Tombol toggle tampil/sembunyikan password */}
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
@@ -113,7 +128,7 @@ export default function Login() {
               </div>
             </div>
 
-            {/* SUBMIT */}
+            {/* Tombol submit login */}
             <button
               disabled={loading}
               className="w-full bg-red-600 hover:bg-red-700 text-white py-2.5 rounded-lg font-semibold uppercase text-xs tracking-wide flex items-center justify-center gap-2 transition-colors disabled:opacity-50 mt-6"
@@ -128,6 +143,7 @@ export default function Login() {
           </form>
         </div>
 
+        {/* Footer copyright */}
         <p className="mt-4 text-center text-xs font-semibold text-gray-500 dark:text-gray-400">
           © 2026 Telkom SV System
         </p>
