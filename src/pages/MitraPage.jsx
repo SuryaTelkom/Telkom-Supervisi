@@ -107,7 +107,7 @@ export default function MitraPage() {
       <Sidebar />
 
       <main className="flex-1 overflow-y-auto">
-        <div className="max-w-5xl mx-auto px-6 py-8 pt-16 lg:pt-8">
+        <div className="w-full max-w-[1600px] mx-auto px-6 py-8 pt-16 lg:pt-8">
 
           {/* Header halaman */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">

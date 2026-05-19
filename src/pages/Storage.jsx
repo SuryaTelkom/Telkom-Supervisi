@@ -187,7 +187,7 @@ export default function Storage() {
       <Sidebar />
 
       <main className="flex-1 overflow-y-auto">
-        <div className="px-6 py-8 pt-16 lg:pt-8">
+        <div className="w-full max-w-[1600px] mx-auto px-6 py-8 pt-16 lg:pt-8">
 
           {/* HEADER */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">

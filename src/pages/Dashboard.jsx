@@ -144,160 +144,164 @@ export default function Dashboard() {
       <Sidebar />
 
       <main className="flex-1 p-6 pb-24 overflow-y-auto pt-20 lg:pt-6">
-        
-        {/* HEADER */}
-        <header className="flex justify-between items-start mb-8">
-          <div>
-            <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-1">
-              Dashboard
-            </h2>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              Monitoring berkas supervisi secara realtime
-            </p>
-          </div>
+        <div className="w-full max-w-[1600px] mx-auto">
+          
+          {/* HEADER */}
+          <header className="flex justify-between items-start mb-8">
+            <div>
+              <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-1">
+                Dashboard
+              </h2>
+              <p className="text-sm text-gray-500 dark:text-gray-400">
+                Monitoring berkas supervisi secara realtime
+              </p>
+            </div>
 
-          <div className="flex items-center gap-3">
-            {/* Lonceng notifikasi real-time */}
-            <NotificationCenter
-              notifications={notifications}
-              unreadCount={unreadCount}
-              markAllRead={markAllRead}
-              clearAll={clearAll}
-            />
+            <div className="flex items-center gap-3">
+              {/* Lonceng notifikasi real-time */}
+              <NotificationCenter
+                notifications={notifications}
+                unreadCount={unreadCount}
+                markAllRead={markAllRead}
+                clearAll={clearAll}
+              />
 
-            <button
-              onClick={() => {
-                setIsSelectionMode(!isSelectionMode);
-                setSelectedIds([]);
-              }}
-              className={`px-4 py-2 rounded-lg font-medium text-sm flex items-center gap-2 transition-colors ${
-                isSelectionMode 
-                ? 'bg-gray-900 dark:bg-white text-white dark:text-gray-900' 
-                : 'bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-700'
-              }`}
-            >
-              <Filter size={16} />
-              <span>{isSelectionMode ? 'Batal Pilih' : 'Pilih File'}</span>
-            </button>
-
-            {selectedIds.length > 0 && (
-              <>
-                {/* Tombol Batch Approve — approve semua berkas terpilih sekaligus */}
-                <button
-                  onClick={handleBulkApprove}
-                  className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 px-4 py-2 rounded-lg font-medium text-sm flex items-center gap-2 hover:bg-green-600 hover:text-white dark:hover:bg-green-600 dark:hover:text-white transition-all"
-                >
-                  <CheckCheck size={16} />
-                  <span>Setujui ({selectedIds.length})</span>
-                </button>
-
-                {/* Tombol Batch Delete — hapus semua berkas terpilih sekaligus */}
-                <button 
-                  onClick={handleBulkDelete}
-                  className="bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 px-4 py-2 rounded-lg font-medium text-sm flex items-center gap-2 hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors"
-                >
-                  <Trash2 size={16} />
-                  <span>Hapus ({selectedIds.length})</span>
-                </button>
-              </>
-            )}
-
-            <button 
-              onClick={() => setIsModalOpen(true)}
-              className="bg-red-600 dark:bg-red-600 text-white px-4 py-2 rounded-lg font-medium text-sm flex items-center gap-2 hover:bg-red-700 transition-colors"
-            >
-              <FileUp size={16} />
-              <span>Upload Berkas</span>
-            </button>
-          </div>
-        </header>
-
-        {/* SEARCH & FILTER */}
-        <div className="flex items-center justify-between mb-6 flex-wrap gap-4">
-          <div className="relative flex-1 max-w-sm">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Cari dokumen..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 text-sm border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-red-500 transition-colors"
-            />
-          </div>
-
-          <div className="flex items-center p-1 bg-gray-200 dark:bg-gray-800 rounded-lg gap-1">
-            {['all', 'pending', 'approved', 'rejected'].map((f) => (
-              <button 
-                key={f}
-                onClick={() => setCurrentFilter(f)}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium uppercase transition-colors ${
-                  currentFilter === f 
-                  ? 'bg-red-600 text-white' 
-                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
+              <button
+                onClick={() => {
+                  setIsSelectionMode(!isSelectionMode);
+                  setSelectedIds([]);
+                }}
+                className={`px-4 py-2 rounded-lg font-medium text-sm flex items-center gap-2 transition-colors ${
+                  isSelectionMode 
+                  ? 'bg-gray-900 dark:bg-white text-white dark:text-gray-900' 
+                  : 'bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-700'
                 }`}
               >
-                {f}
+                <Filter size={16} />
+                <span>{isSelectionMode ? 'Batal Pilih' : 'Pilih File'}</span>
               </button>
-            ))}
-          </div>
-        </div>
 
-        {/* IMAGE SLIDER */}
-        <div className="relative w-full mb-8 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700 shadow-sm bg-gray-100 dark:bg-gray-800">
-          <div className="relative w-full pb-[33.33%] h-0">
-            <div 
-              className="absolute inset-0 flex h-full transition-transform duration-500"
-              style={{ transform: `translateX(-${currentSlide * 100}%)` }}
-            >
-              {slides.map((slide) => (
-                <div key={slide.id} className="min-w-full h-full">
-                  <img 
-                    src={slide.url} 
-                    className="w-full h-full object-cover" 
-                    alt="Dashboard Banner" 
-                    onError={(e) => { e.target.src = 'https://via.placeholder.com/1200x400?text=Banner' }}
-                  />
-                </div>
+              {selectedIds.length > 0 && (
+                <>
+                  {/* Tombol Batch Approve — approve semua berkas terpilih sekaligus */}
+                  <button
+                    onClick={handleBulkApprove}
+                    className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 px-4 py-2 rounded-lg font-medium text-sm flex items-center gap-2 hover:bg-green-600 hover:text-white dark:hover:bg-green-600 dark:hover:text-white transition-all"
+                  >
+                    <CheckCheck size={16} />
+                    <span>Setujui ({selectedIds.length})</span>
+                  </button>
+
+                  {/* Tombol Batch Delete — hapus semua berkas terpilih sekaligus */}
+                  <button 
+                    onClick={handleBulkDelete}
+                    className="bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 px-4 py-2 rounded-lg font-medium text-sm flex items-center gap-2 hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors"
+                  >
+                    <Trash2 size={16} />
+                    <span>Hapus ({selectedIds.length})</span>
+                  </button>
+                </>
+              )}
+
+              <button 
+                onClick={() => setIsModalOpen(true)}
+                className="bg-red-600 dark:bg-red-600 text-white px-4 py-2 rounded-lg font-medium text-sm flex items-center gap-2 hover:bg-red-700 transition-colors"
+              >
+                <FileUp size={16} />
+                <span>Upload Berkas</span>
+              </button>
+            </div>
+          </header>
+
+          {/* SEARCH & FILTER */}
+          <div className="flex items-center justify-between mb-6 flex-wrap gap-4">
+            <div className="relative flex-1 max-w-sm">
+              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+              <input
+                type="text"
+                placeholder="Cari dokumen..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-9 pr-4 py-2 text-sm border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-red-500 transition-colors"
+              />
+            </div>
+
+            <div className="flex items-center p-1 bg-gray-200 dark:bg-gray-800 rounded-lg gap-1">
+              {['all', 'pending', 'approved', 'rejected'].map((f) => (
+                <button 
+                  key={f}
+                  onClick={() => setCurrentFilter(f)}
+                  className={`px-3 py-1.5 rounded-md text-xs font-medium uppercase transition-colors ${
+                    currentFilter === f 
+                    ? 'bg-red-600 text-white' 
+                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
+                  }`}
+                >
+                  {f}
+                </button>
               ))}
             </div>
           </div>
-          
-          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-2">
-            {slides.map((_, index) => (
-              <button
-                key={index}
-                onClick={() => setCurrentSlide(index)}
-                className={`h-2 rounded-full transition-all ${
-                  currentSlide === index ? 'w-6 bg-red-600' : 'w-2 bg-gray-400'
-                }`}
-              />
-            ))}
+
+          {/* IMAGE SLIDER */}
+          <div className="relative w-full mb-8 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700 shadow-sm bg-gray-100 dark:bg-gray-800">
+            <div className="relative w-full pb-[33.33%] h-0">
+              <div 
+                className="absolute inset-0 flex h-full transition-transform duration-500"
+                style={{ transform: `translateX(-${currentSlide * 100}%)` }}
+              >
+                {slides.map((slide) => (
+                  <div key={slide.id} className="min-w-full h-full">
+                    <img 
+                      src={slide.url} 
+                      className="w-full h-full object-cover" 
+                      alt="Dashboard Banner" 
+                      onError={(e) => { e.target.src = 'https://via.placeholder.com/1200x400?text=Banner' }}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+            
+            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-2">
+              {slides.map((_, index) => (
+                <button
+                  key={index}
+                  onClick={() => setCurrentSlide(index)}
+                  className={`h-2 rounded-full transition-all ${
+                    currentSlide === index ? 'w-6 bg-red-600' : 'w-2 bg-gray-400'
+                  }`}
+                />
+              ))}
+            </div>
           </div>
-        </div>
 
-        {/* FILE TABLE */}
-        <div className="mb-6">
-          <FileTable
-            refreshKey={refreshKey}
-            filterStatus={currentFilter}
-            searchQuery={searchQuery}
-            isSelectionMode={isSelectionMode}
-            selectedIds={selectedIds}
-            setSelectedIds={setSelectedIds}
+          {/* FILE TABLE */}
+          <div className="mb-6">
+            <FileTable
+              refreshKey={refreshKey}
+              filterStatus={currentFilter}
+              searchQuery={searchQuery}
+              isSelectionMode={isSelectionMode}
+              selectedIds={selectedIds}
+              setSelectedIds={setSelectedIds}
+            />
+          </div>
+
+          {/* ACTIVITY LOG */}
+          <div className="mb-6">
+            <ActivityLog limit={20} />
+          </div>
+
+          <UploadModal
+            isOpen={isModalOpen} 
+            onClose={() => setIsModalOpen(false)} 
+            onUploadSuccess={() => setRefreshKey(prev => prev + 1)} 
           />
+          
         </div>
-
-        {/* ACTIVITY LOG */}
-        <div className="mb-6">
-          <ActivityLog limit={20} />
-        </div>
-
-        <UploadModal
-          isOpen={isModalOpen} 
-          onClose={() => setIsModalOpen(false)} 
-          onUploadSuccess={() => setRefreshKey(prev => prev + 1)} 
-        />
       </main>
     </div>
   );
+}
 }
