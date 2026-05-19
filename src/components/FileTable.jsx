@@ -101,6 +101,16 @@ export default function FileTable({ refreshKey, filterStatus, searchQuery, isSel
     }
   }, [activeChatFile?.supervisor_note, isChatOpen]);
 
+  // Sinkronisasi activeChatFile dengan data files terbaru (menjamin realtime jika data di-fetch ulang)
+  useEffect(() => {
+    if (isChatOpen && activeChatFile && files.length > 0) {
+      const current = files.find(f => f.id === activeChatFile.id);
+      if (current && current.supervisor_note !== activeChatFile.supervisor_note) {
+        setActiveChatFile(current);
+      }
+    }
+  }, [files, isChatOpen, activeChatFile]);
+
   const handleApprove = async (id, fileName) => {
     const isDarkMode = document.documentElement.classList.contains('dark');
     MySwal.fire({

@@ -29,10 +29,11 @@ export default function Dashboard() {
   // Hook real-time — subscribe ke perubahan tabel 'files' via Supabase Realtime
   const { notifications, unreadCount, markAllRead, clearAll } = useRealtimeFiles();
 
-  // Auto-refresh FileTable & ActivityLog setiap kali ada notifikasi INSERT baru masuk
+  // Auto-refresh FileTable & ActivityLog setiap kali ada notifikasi masuk (INSERT atau UPDATE)
   useEffect(() => {
-    const latestInsert = notifications.find(n => n.type === 'insert');
-    if (latestInsert) setRefreshKey(prev => prev + 1);
+    if (notifications.length > 0) {
+      setRefreshKey(prev => prev + 1);
+    }
   }, [notifications.length]);
   const [currentFilter, setCurrentFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
