@@ -293,13 +293,13 @@ export default function FileTable({ refreshKey, filterStatus, searchQuery, isSel
                 </button>
               </div>
             )}
+            {/* Upload ulang hanya untuk user — admin tidak perlu aksi saat berkas ditolak */}
             {file.status === 'rejected' && (
-              <button 
-                onClick={() => setReuploadFile(file)} 
-                className="w-full py-2.5 bg-orange-50 dark:bg-orange-900/10 text-orange-600 dark:text-orange-400 rounded-xl font-black text-xs uppercase hover:bg-orange-600 hover:text-white transition-all border border-orange-100 dark:border-orange-900/30 flex items-center justify-center gap-2"
-              >
-                <FileUp size={15} strokeWidth={3} /> UPLOAD ULANG BERKAS
-              </button>
+              <div className="py-2.5 bg-slate-50 dark:bg-white/5 rounded-xl text-center">
+                <span className="text-xs font-black text-slate-400 dark:text-slate-600 uppercase tracking-widest">
+                  ✕ Dikembalikan untuk revisi
+                </span>
+              </div>
             )}
             {file.status === 'approved' && (
               <div className="py-2.5 bg-slate-50 dark:bg-white/5 rounded-xl text-center">
