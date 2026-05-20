@@ -358,7 +358,10 @@ export default function Storage() {
                       />
                     )}
                     <FileText size={28} className="text-[#DC0000]" />
-                    <span className="text-xs font-medium text-gray-700 dark:text-gray-300 text-center line-clamp-2 leading-snug">
+                    <span 
+                      className="text-xs font-medium text-gray-700 dark:text-gray-300 text-center line-clamp-2 leading-snug break-all px-1 w-full"
+                      title={file.file_name}
+                    >
                       {file.file_name}
                     </span>
                     <span className="text-[10px] text-gray-400">
