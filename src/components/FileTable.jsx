@@ -308,7 +308,7 @@ export default function FileTable({ refreshKey, filterStatus, searchQuery, isSel
       {files.map((file) => (
         <div 
           key={file.id} 
-          className={`bg-white dark:bg-white/5 rounded-xl p-5 border transition-colors ${
+          className={`bg-white dark:bg-white/5 rounded-xl p-4 border transition-colors ${
             selectedIds.includes(file.id) 
               ? 'border-[#DC0000]/50 ring-2 ring-[#DC0000]/15' 
               : 'border-slate-200/80 dark:border-white/10'
@@ -316,8 +316,8 @@ export default function FileTable({ refreshKey, filterStatus, searchQuery, isSel
         >
           {/* Selection mode checkbox */}
           {isSelectionMode && (
-            <div className="mb-4 pb-3 border-b border-slate-100 dark:border-white/8">
-              <label className="flex items-center gap-3 cursor-pointer">
+            <div className="mb-3 pb-2 border-b border-slate-100 dark:border-white/8">
+              <label className="flex items-center gap-2 cursor-pointer">
                 <input 
                   type="checkbox" 
                   checked={selectedIds.includes(file.id)} 
@@ -325,26 +325,26 @@ export default function FileTable({ refreshKey, filterStatus, searchQuery, isSel
                     if (e.target.checked) setSelectedIds([...selectedIds, file.id]);
                     else setSelectedIds(selectedIds.filter(id => id !== file.id));
                   }} 
-                  className="w-5 h-5 accent-[#DC0000] cursor-pointer rounded-lg" 
+                  className="w-4 h-4 accent-[#DC0000] cursor-pointer rounded-lg" 
                 />
-                <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Pilih Berkas</span>
+                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Pilih Berkas</span>
               </label>
             </div>
           )}
 
           {/* Icon dan Nama File */}
-          <div className="flex items-start gap-4 mb-4">
-            <div className="p-3 bg-[#DC0000]/10 dark:bg-[#DC0000]/15 text-[#DC0000] rounded-xl shrink-0">
-              <FileText size={22} />
+          <div className="flex items-start gap-3 mb-3">
+            <div className="p-2.5 bg-[#DC0000]/10 dark:bg-[#DC0000]/15 text-[#DC0000] rounded-lg shrink-0">
+              <FileText size={18} />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="font-bold text-[#050E3C] dark:text-slate-200 leading-tight mb-2 break-words text-sm">
+              <p className="font-bold text-[#050E3C] dark:text-slate-200 leading-tight mb-1.5 break-words text-sm">
                 {file.file_name}
               </p>
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2">
                 <button 
                   onClick={() => handleOpenPreview(file.file_path, file.id)} 
-                  className="text-xs text-[#DC0000] font-black hover:underline uppercase tracking-wider flex items-center gap-1"
+                  className="text-[11px] text-[#DC0000] font-black hover:underline uppercase tracking-wider flex items-center gap-1"
                 >
                   {loadingFileId === file.id ? <Loader2 size={12} className="animate-spin" /> : <Maximize2 size={12}/>}
                   LIHAT BERKAS
@@ -355,7 +355,7 @@ export default function FileTable({ refreshKey, filterStatus, searchQuery, isSel
                   return (
                     <button 
                       onClick={() => handleOpenChat(file)} 
-                      className={`text-xs font-black hover:underline uppercase tracking-wider flex items-center gap-1 ${
+                      className={`text-[11px] font-black hover:underline uppercase tracking-wider flex items-center gap-1 ${
                         isJsonChat ? 'text-orange-500' : 'text-[#002455] dark:text-blue-400'
                       }`}
                     >
@@ -368,16 +368,16 @@ export default function FileTable({ refreshKey, filterStatus, searchQuery, isSel
           </div>
 
           {/* Info Mitra dan Status */}
-          <div className="grid grid-cols-2 gap-4 mb-4 p-4 bg-gray-50 dark:bg-white/5 rounded-lg border border-gray-100 dark:border-white/8">
+          <div className="grid grid-cols-2 gap-3 mb-3 p-3 bg-gray-50 dark:bg-white/5 rounded-lg border border-gray-100 dark:border-white/8 items-center">
             <div>
-              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">MITRA</p>
-              <p className="text-sm font-bold text-[#050E3C] dark:text-slate-300">
+              <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-0.5">MITRA</p>
+              <p className="text-xs font-bold text-[#050E3C] dark:text-slate-300">
                 {file.mitra?.nama_mitra || '-'}
               </p>
             </div>
             <div className="text-right">
-              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">STATUS</p>
-              <span className={`inline-block px-3 py-1 rounded-lg text-[10px] font-black uppercase ${
+              <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-0.5">STATUS</p>
+              <span className={`inline-block px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase ${
                 file.status === 'approved' ? 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400' : 
                 file.status === 'rejected' ? 'bg-[#DC0000]/10 text-[#DC0000] dark:bg-[#DC0000]/20' : 
                 'bg-yellow-100 text-yellow-600 dark:bg-yellow-900/30 dark:text-yellow-400'
@@ -388,34 +388,34 @@ export default function FileTable({ refreshKey, filterStatus, searchQuery, isSel
           </div>
 
           {/* Action Buttons */}
-          <div className="pt-3 border-t border-slate-100 dark:border-white/8">
+          <div className="pt-2.5 border-t border-slate-100 dark:border-white/8">
             {file.status === 'pending' && (
-              <div className="flex gap-3">
+              <div className="flex gap-2">
                 <button 
                   onClick={() => handleApprove(file.id, file.file_name)} 
-                  className="flex-1 py-2.5 bg-green-50 dark:bg-green-900/20 text-green-600 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-green-600 hover:text-white transition-all flex items-center justify-center gap-2"
+                  className="flex-1 py-2 bg-green-50 dark:bg-green-900/20 text-green-600 rounded-lg font-black text-[11px] uppercase tracking-widest hover:bg-green-600 hover:text-white transition-all flex items-center justify-center gap-1.5"
                 >
-                  <Check size={15} strokeWidth={3} /> SETUJUI
+                  <Check size={14} strokeWidth={3} /> SETUJUI
                 </button>
                 <button 
                   onClick={() => handleReject(file.id, file.file_name)} 
-                  className="flex-1 py-2.5 bg-[#DC0000]/8 dark:bg-[#DC0000]/15 text-[#DC0000] rounded-xl font-black text-xs uppercase tracking-widest hover:bg-[#DC0000] hover:text-white transition-all flex items-center justify-center gap-2"
+                  className="flex-1 py-2 bg-[#DC0000]/8 dark:bg-[#DC0000]/15 text-[#DC0000] rounded-lg font-black text-[11px] uppercase tracking-widest hover:bg-[#DC0000] hover:text-white transition-all flex items-center justify-center gap-1.5"
                 >
-                  <X size={15} strokeWidth={3} /> TOLAK
+                  <X size={14} strokeWidth={3} /> TOLAK
                 </button>
               </div>
             )}
             {/* Upload ulang hanya untuk user — admin tidak perlu aksi saat berkas ditolak */}
             {file.status === 'rejected' && (
-              <div className="py-2.5 bg-slate-50 dark:bg-white/5 rounded-xl text-center">
-                <span className="text-xs font-black text-slate-400 dark:text-slate-600 uppercase tracking-widest">
+              <div className="py-2 bg-slate-50 dark:bg-white/5 rounded-lg text-center">
+                <span className="text-[10px] font-black text-slate-400 dark:text-slate-600 uppercase tracking-widest">
                   ✕ Dikembalikan untuk revisi
                 </span>
               </div>
             )}
             {file.status === 'approved' && (
-              <div className="py-2.5 bg-slate-50 dark:bg-white/5 rounded-xl text-center">
-                <span className="text-xs font-black text-slate-400 dark:text-slate-600 uppercase tracking-widest">
+              <div className="py-2 bg-slate-50 dark:bg-white/5 rounded-lg text-center">
+                <span className="text-[10px] font-black text-slate-400 dark:text-slate-600 uppercase tracking-widest">
                   ✓ Telah Disetujui
                 </span>
               </div>
