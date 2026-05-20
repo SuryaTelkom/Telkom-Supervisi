@@ -5,10 +5,10 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   plugins: [react()],
   server: {
-    allowedHosts: [
-      'lanie-blocky-crew.ngrok-free.dev'
-    ],
     host: "0.0.0.0",
     port: 3000,
+    watch: {
+      usePolling: true, 
+    }
   }
 })
