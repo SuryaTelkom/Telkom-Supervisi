@@ -243,7 +243,7 @@ export default function Dashboard() {
 
           {/* IMAGE SLIDER */}
           <div className="relative w-full mb-8 overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700 shadow-sm bg-gray-100 dark:bg-gray-800">
-            <div className="relative w-full pb-[33.33%] h-0">
+            <div className="relative w-full pb-[20%] h-0">
               <div
                 className="absolute inset-0 flex h-full transition-transform duration-500"
                 style={{ transform: `translateX(-${currentSlide * 100}%)` }}

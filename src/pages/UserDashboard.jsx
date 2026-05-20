@@ -32,7 +32,7 @@ export default function UserDashboard() {
   const [loading, setLoading]           = useState(true);
   const [searchQuery, setSearchQuery]   = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
-  const [previewUrl, setPreviewUrl]     = useState(null);
+  const [previewData, setPreviewData]   = useState(null);
   const [loadingFileId, setLoadingFileId] = useState(null);
   const [refreshKey, setRefreshKey]     = useState(0);
 
@@ -302,10 +302,13 @@ export default function UserDashboard() {
         .from('supervisi-files')
         .createSignedUrl(filePath, 60);
       if (error) throw error;
-      if (data?.signedUrl) setPreviewUrl(data.signedUrl);
+      if (data?.signedUrl) {
+        const ext = filePath.split('.').pop().toLowerCase();
+        setPreviewData({ url: data.signedUrl, ext });
+      }
     } catch (err) {
       const isDark = document.documentElement.classList.contains('dark');
-      MySwal.fire({ title: 'Gagal memuat PDF', text: err.message, icon: 'error', background: isDark ? '#050E3C' : '#fff', buttonsStyling: false, confirmButtonText: 'Tutup', customClass: { popup: 'rounded-xl p-8', confirmButton: 'bg-gray-800 text-white px-5 py-2 rounded-lg text-sm font-medium' } });
+      MySwal.fire({ title: 'Gagal memuat berkas', text: err.message, icon: 'error', background: isDark ? '#050E3C' : '#fff', buttonsStyling: false, confirmButtonText: 'Tutup', customClass: { popup: 'rounded-xl p-8', confirmButton: 'bg-gray-800 text-white px-5 py-2 rounded-lg text-sm font-medium' } });
     } finally {
       setLoadingFileId(null);
     }
@@ -479,10 +482,10 @@ export default function UserDashboard() {
                     </span>
                     <button
                       onClick={() => handleOpenPreview(file.file_path, file.id)}
-                      className="text-[10px] text-[#DC0000] font-medium hover:underline flex items-center gap-1"
+                      className="text-[10px] text-[#DC0000] font-medium hover:underline flex items-center gap-1 uppercase"
                     >
                       {loadingFileId === file.id ? <Loader2 size={10} className="animate-spin" /> : <Maximize2 size={10} />}
-                      Lihat PDF
+                      Lihat Berkas
                     </button>
                     {/* Tombol upload ulang — hanya tampil jika berkas ditolak */}
                     {file.status === 'rejected' && (
@@ -503,27 +506,39 @@ export default function UserDashboard() {
         </div>
       </main>
 
-      {/* MODAL PREVIEW PDF */}
-      {previewUrl && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-9999 p-4">
+      {/* MODAL PREVIEW BERKAS */}
+      {previewData && (
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-[9999] p-4">
           <div className="bg-white dark:bg-[#050E3C] rounded-2xl w-full max-w-5xl h-[90vh] overflow-hidden flex flex-col shadow-2xl border border-slate-200 dark:border-white/10">
             <div className="px-6 py-4 border-b border-slate-100 dark:border-white/10 flex justify-between items-center bg-slate-50/80 dark:bg-white/5 shrink-0">
               <h4 className="font-black text-[#050E3C] dark:text-white uppercase tracking-widest text-sm flex items-center gap-2">
-                <FileText className="text-[#DC0000]" size={17} /> Pratinjau PDF
+                <FileText className="text-[#DC0000]" size={17} /> Pratinjau Berkas
               </h4>
               <div className="flex gap-2">
-                <a href={previewUrl} download className="px-4 py-2 bg-[#002455] text-white font-black text-xs rounded-xl hover:bg-[#001a3d] transition-all uppercase tracking-widest">
+                <a href={previewData.url} download className="px-4 py-2 bg-[#002455] text-white font-black text-xs rounded-xl hover:bg-[#001a3d] transition-all uppercase tracking-widest">
                   DOWNLOAD
                 </a>
-                <button onClick={() => setPreviewUrl(null)} className="px-5 py-2 bg-[#DC0000] text-white font-black text-xs rounded-xl hover:bg-[#b50000] transition-all uppercase tracking-widest">
+                <button onClick={() => setPreviewData(null)} className="px-5 py-2 bg-[#DC0000] text-white font-black text-xs rounded-xl hover:bg-[#b50000] transition-all uppercase tracking-widest">
                   TUTUP
                 </button>
               </div>
             </div>
             <div className="flex-1 bg-slate-100 dark:bg-[#030b2e] overflow-hidden">
-              <object data={previewUrl} type="application/pdf" className="w-full h-full">
-                <embed src={previewUrl} type="application/pdf" className="w-full h-full" />
-              </object>
+              {previewData.ext === 'pdf' ? (
+                <object data={previewData.url} type="application/pdf" className="w-full h-full">
+                  <embed src={previewData.url} type="application/pdf" className="w-full h-full" />
+                  <p className="text-center p-8 text-slate-500">
+                    Browser tidak support preview PDF.{' '}
+                    <a href={previewData.url} download className="text-[#DC0000] font-bold hover:underline">Download Berkas</a>
+                  </p>
+                </object>
+              ) : (
+                <iframe
+                  src={`https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(previewData.url)}`}
+                  className="w-full h-full border-none"
+                  title="Pratinjau Dokumen"
+                />
+              )}
             </div>
           </div>
         </div>
