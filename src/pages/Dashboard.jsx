@@ -249,10 +249,10 @@ export default function Dashboard() {
                 style={{ transform: `translateX(-${currentSlide * 100}%)` }}
               >
                 {slides.map((slide) => (
-                  <div key={slide.id} className="min-w-full h-full">
+                  <div key={slide.id} className="min-w-full h-full flex items-center justify-center">
                     <img
                       src={slide.url}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-contain"
                       alt="Dashboard Banner"
                       onError={(e) => { e.target.src = 'https://via.placeholder.com/1200x400?text=Banner' }}
                     />
