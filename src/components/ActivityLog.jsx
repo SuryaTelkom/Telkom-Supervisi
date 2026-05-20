@@ -10,7 +10,7 @@
 
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
-import { Loader2, RefreshCw } from 'lucide-react';
+import { Loader2, RefreshCw, Search } from 'lucide-react';
 
 const STATUS_MAP = {
   approved: { label: 'Disetujui',    cls: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400',  dot: 'bg-emerald-500' },
@@ -34,6 +34,7 @@ export default function ActivityLog({ limit = 15 }) {
   const [logs, setLogs]       = useState([]);
   const [loading, setLoading] = useState(true);
   const [lastFetch, setLastFetch] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
 
   const fetchLogs = async () => {
     setLoading(true);
@@ -41,7 +42,8 @@ export default function ActivityLog({ limit = 15 }) {
       .from('files')
       .select('id, file_name, status, created_at, supervisor_note, mitra(nama_mitra)')
       .order('created_at', { ascending: false })
-      .limit(limit);
+      .limit(200); // Ambil cukup banyak data agar bisa difilter lokal tanpa query ulang terus
+
     setLogs(data || []);
     setLastFetch(new Date());
     setLoading(false);
@@ -49,10 +51,20 @@ export default function ActivityLog({ limit = 15 }) {
 
   useEffect(() => { fetchLogs(); }, [limit]);
 
+  // Filter data secara lokal berdasarkan searchQuery, potong sesuai limit jika tidak sedang mencari
+  const displayedLogs = logs.filter(log => {
+    if (!searchQuery) return true;
+    const q = searchQuery.toLowerCase();
+    return (
+      log.file_name?.toLowerCase().includes(q) ||
+      log.mitra?.nama_mitra?.toLowerCase().includes(q)
+    );
+  }).slice(0, searchQuery ? 200 : limit);
+
   return (
     <div className="bg-white dark:bg-[#0a1a4e] rounded-xl border border-gray-100 dark:border-white/8">
       {/* Header */}
-      <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 dark:border-white/8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between px-5 py-4 border-b border-gray-100 dark:border-white/8 gap-4">
         <div>
           <p className="text-sm font-semibold text-gray-800 dark:text-white">Riwayat Aktivitas</p>
           {lastFetch && (
@@ -61,14 +73,26 @@ export default function ActivityLog({ limit = 15 }) {
             </p>
           )}
         </div>
-        <button
-          onClick={fetchLogs}
-          disabled={loading}
-          className="p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10 rounded-lg transition-colors"
-          title="Refresh"
-        >
-          <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
-        </button>
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="relative flex-1 sm:w-64">
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+            <input
+              type="text"
+              placeholder="Cari nama file atau mitra..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-8 pr-3 py-1.5 text-xs border border-gray-200 dark:border-white/10 rounded-lg bg-gray-50 dark:bg-white/5 dark:text-white focus:outline-none focus:ring-1 focus:ring-[#DC0000] transition-colors"
+            />
+          </div>
+          <button
+            onClick={fetchLogs}
+            disabled={loading}
+            className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10 rounded-lg transition-colors shrink-0"
+            title="Refresh"
+          >
+            <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
+          </button>
+        </div>
       </div>
 
       {/* Content */}
@@ -76,8 +100,10 @@ export default function ActivityLog({ limit = 15 }) {
         <div className="flex justify-center py-10">
           <Loader2 size={22} className="animate-spin text-[#DC0000]" />
         </div>
-      ) : logs.length === 0 ? (
-        <p className="text-center text-sm text-gray-400 py-10">Belum ada aktivitas.</p>
+      ) : displayedLogs.length === 0 ? (
+        <p className="text-center text-sm text-gray-400 py-10">
+          {searchQuery ? 'Tidak ada hasil yang ditemukan.' : 'Belum ada aktivitas.'}
+        </p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -91,7 +117,7 @@ export default function ActivityLog({ limit = 15 }) {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50 dark:divide-white/5">
-              {logs.map((log) => {
+              {displayedLogs.map((log) => {
                 const st = STATUS_MAP[log.status] || STATUS_MAP.pending;
                 return (
                   <tr key={log.id} className="hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">

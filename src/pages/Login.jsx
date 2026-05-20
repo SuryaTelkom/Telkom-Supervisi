@@ -56,98 +56,98 @@ export default function Login() {
 
   // Tampilan form login utama
   return (
-    <div className="min-h-screen bg-white flex items-center justify-center p-4">
-      <div className="max-w-md w-full">
-
-        {/* Card form login */}
-        <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-300 dark:border-gray-700 shadow-lg p-8">
-
-          {/* Logo dan judul sistem */}
-          <div className="mb-8 text-center">
-            <div className="inline-flex items-center gap-0.5 mb-4">
-              <span className="text-xl font-bold text-gray-900 dark:text-white">TELKOM</span>
-              <span className="text-xl font-bold text-red-600">SV</span>
+    <div className="min-h-screen bg-slate-50 dark:bg-[#050E3C] flex items-center justify-center p-4">
+      
+      <div className="w-full flex flex-col justify-center items-center relative">
+        <div className="max-w-md w-full">
+          
+          {/* Card form login */}
+          <div className="bg-white dark:bg-[#0a1a4e] rounded-3xl border border-gray-200 dark:border-white/10 shadow-2xl p-8 sm:p-10 transition-all duration-300">
+            
+            {/* Logo dan judul sistem */}
+            <div className="mb-8 text-center">
+              <h2 className="text-xl font-black text-gray-900 dark:text-white tracking-tight">Selamat Datang</h2>
+              <p className="text-xs font-semibold text-gray-400 mt-1 uppercase tracking-widest">
+                Internal Supervision System
+              </p>
             </div>
-            <div className="h-px w-full bg-gray-300 dark:bg-gray-700 mb-4" />
-            <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">
-              Internal Supervision System
-            </p>
+
+            {/* Notifikasi error login */}
+            {errorMsg && (
+              <div className="flex items-center gap-2.5 bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-900/30 text-red-600 dark:text-red-400 text-xs font-bold rounded-2xl px-4 py-3 mb-5">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{errorMsg}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleLogin} className="space-y-4">
+              
+              {/* Input email */}
+              <div>
+                <label className="block text-xs font-bold text-gray-500 dark:text-gray-400 mb-2 uppercase tracking-wider">
+                  Email
+                </label>
+                <div className="relative">
+                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
+                  <input
+                    type="email"
+                    autoComplete="email"
+                    className="w-full pl-10 pr-4 py-3 bg-gray-50 dark:bg-slate-900/50 border border-gray-200 dark:border-slate-800 rounded-2xl outline-none focus:ring-2 focus:ring-[#DC0000]/20 focus:border-[#DC0000]/40 text-gray-900 dark:text-white text-sm font-semibold transition-all"
+                    placeholder="nama@telkom.co.id"
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
+
+              {/* Input password dengan toggle show/hide */}
+              <div>
+                <label className="block text-xs font-bold text-gray-500 dark:text-gray-400 mb-2 uppercase tracking-wider">
+                  Password
+                </label>
+                <div className="relative">
+                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
+                    className="w-full pl-10 pr-10 py-3 bg-gray-50 dark:bg-slate-900/50 border border-gray-200 dark:border-slate-800 rounded-2xl outline-none focus:ring-2 focus:ring-[#DC0000]/20 focus:border-[#DC0000]/40 text-gray-900 dark:text-white text-sm font-semibold transition-all"
+                    placeholder="••••••••"
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                  />
+                  {/* Tombol toggle tampil/sembunyikan password */}
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+                  >
+                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
+              </div>
+
+              {/* Tombol submit login */}
+              <button
+                disabled={loading}
+                className="w-full bg-[#DC0000] hover:bg-[#b50000] text-white py-3 rounded-2xl font-extrabold uppercase text-[10px] tracking-widest flex items-center justify-center gap-2 transition-all shadow-lg shadow-red-500/10 active:scale-[0.98] disabled:opacity-50 mt-6"
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="animate-spin" size={14} />
+                    <span>Memproses Autentikasi...</span>
+                  </>
+                ) : 'MASUK KE DASHBOARD'}
+              </button>
+            </form>
           </div>
 
-          {/* Notifikasi error login */}
-          {errorMsg && (
-            <div className="flex items-center gap-2 bg-red-100 dark:bg-red-900/20 border border-red-300 dark:border-red-800 text-red-600 dark:text-red-400 text-xs font-semibold rounded-lg px-3 py-2 mb-5">
-              <AlertCircle className="w-4 h-4 shrink-0" />
-              {errorMsg}
-            </div>
-          )}
-
-          <form onSubmit={handleLogin} className="space-y-4">
-
-            {/* Input email */}
-            <div>
-              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                Email
-              </label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
-                <input
-                  type="email"
-                  autoComplete="email"
-                  className="w-full pl-9 pr-4 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg outline-none focus:ring-2 focus:ring-red-500 text-gray-900 dark:text-white text-sm"
-                  placeholder="nama@telkom.co.id"
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                />
-              </div>
-            </div>
-
-            {/* Input password dengan toggle show/hide */}
-            <div>
-              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                Password
-              </label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
-                <input
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="current-password"
-                  className="w-full pl-9 pr-10 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg outline-none focus:ring-2 focus:ring-red-500 text-gray-900 dark:text-white text-sm"
-                  placeholder="••••••••"
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
-                {/* Tombol toggle tampil/sembunyikan password */}
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
-                >
-                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                </button>
-              </div>
-            </div>
-
-            {/* Tombol submit login */}
-            <button
-              disabled={loading}
-              className="w-full bg-red-600 hover:bg-red-700 text-white py-2.5 rounded-lg font-semibold uppercase text-xs tracking-wide flex items-center justify-center gap-2 transition-colors disabled:opacity-50 mt-6"
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="animate-spin" size={16} />
-                  Tunggu...
-                </>
-              ) : 'Masuk'}
-            </button>
-          </form>
+          {/* Footer copyright */}
+          <p className="mt-8 text-center text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest">
+            © 2026 Telkom SV System
+          </p>
         </div>
-
-        {/* Footer copyright */}
-        <p className="mt-4 text-center text-xs font-semibold text-gray-500 dark:text-gray-400">
-          © 2026 Telkom SV System
-        </p>
       </div>
+
     </div>
   )
 }

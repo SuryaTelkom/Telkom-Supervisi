@@ -25,8 +25,8 @@ export default function FileTable({ refreshKey, filterStatus, searchQuery, isSel
   const [loading, setLoading]           = useState(true);
   const [loadingFileId, setLoadingFileId] = useState(null); // ID file yang sedang di-preview
 
-  // State untuk modal preview PDF
-  const [previewUrl, setPreviewUrl] = useState(null);
+  // State untuk modal preview berkas
+  const [previewData, setPreviewData] = useState(null);
   // State untuk modal catatan revisi (supervisor_note)
   const [noteModal, setNoteModal]   = useState({ isOpen: false, note: '', fileName: '' });
   // State untuk modal upload ulang berkas yang ditolak
@@ -285,10 +285,13 @@ export default function FileTable({ refreshKey, filterStatus, searchQuery, isSel
       setLoadingFileId(fileId);
       const { data, error } = await supabase.storage.from('supervisi-files').createSignedUrl(filePath, 60);
       if (error) throw error;
-      if (data?.signedUrl) setPreviewUrl(data.signedUrl);
+      if (data?.signedUrl) {
+        const ext = filePath.split('.').pop().toLowerCase();
+        setPreviewData({ url: data.signedUrl, ext });
+      }
     } catch (err) {
       const isDark = document.documentElement.classList.contains('dark');
-      MySwal.fire({ title: 'Gagal memuat PDF', text: err.message, icon: 'error', background: isDark ? '#050E3C' : '#fff', buttonsStyling: false, confirmButtonText: 'Tutup', customClass: { popup: 'rounded-xl p-8', confirmButton: 'bg-gray-800 text-white px-5 py-2 rounded-lg text-sm font-medium' } });
+      MySwal.fire({ title: 'Gagal memuat berkas', text: err.message, icon: 'error', background: isDark ? '#050E3C' : '#fff', buttonsStyling: false, confirmButtonText: 'Tutup', customClass: { popup: 'rounded-xl p-8', confirmButton: 'bg-gray-800 text-white px-5 py-2 rounded-lg text-sm font-medium' } });
     } finally {
       setLoadingFileId(null);
     }
@@ -344,7 +347,7 @@ export default function FileTable({ refreshKey, filterStatus, searchQuery, isSel
                   className="text-xs text-[#DC0000] font-black hover:underline uppercase tracking-wider flex items-center gap-1"
                 >
                   {loadingFileId === file.id ? <Loader2 size={12} className="animate-spin" /> : <Maximize2 size={12}/>}
-                  LIHAT PDF
+                  LIHAT BERKAS
                 </button>
                 {file.status === 'rejected' && file.supervisor_note && (() => {
                   const isJsonChat = file.supervisor_note.trim().startsWith('[');
@@ -439,33 +442,33 @@ export default function FileTable({ refreshKey, filterStatus, searchQuery, isSel
               <div className="border-2 border-dashed border-slate-200 dark:border-white/10 rounded-2xl p-10 flex flex-col items-center justify-center hover:border-[#DC0000] hover:bg-[#DC0000]/5 transition-all">
                 <Upload className="text-slate-300 group-hover:text-[#DC0000] mb-2 transition-colors" size={28} />
                 <span className="text-xs font-black text-slate-400 group-hover:text-[#DC0000] uppercase tracking-widest text-center transition-colors">
-                  Pilih PDF Baru
+                  Pilih Berkas Baru
                 </span>
-                <input type="file" accept=".pdf" className="hidden" onChange={handleReupload} disabled={uploading} />
+                <input type="file" accept=".pdf,.doc,.docx,.xls,.xlsx" className="hidden" onChange={handleReupload} disabled={uploading} />
               </div>
             </label>
           </div>
         </div>
       )}
 
-      {/* MODAL PREVIEW PDF — z-[9999] agar di atas sidebar */}
-      {previewUrl && (
+      {/* MODAL PREVIEW BERKAS — z-[9999] agar di atas sidebar */}
+      {previewData && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-[9999] p-4">
           <div className="bg-white dark:bg-[#050E3C] rounded-2xl w-full max-w-5xl h-[90vh] overflow-hidden flex flex-col shadow-2xl border border-slate-200 dark:border-white/10 animate-in fade-in zoom-in duration-200">
             <div className="px-6 py-4 border-b border-slate-100 dark:border-white/10 flex justify-between items-center bg-slate-50/80 dark:bg-white/5 flex-shrink-0">
               <h4 className="font-black text-[#050E3C] dark:text-white uppercase tracking-widest text-sm flex items-center gap-2">
-                <FileText className="text-[#DC0000]" size={17}/> Pratinjau PDF
+                <FileText className="text-[#DC0000]" size={17}/> Pratinjau Berkas
               </h4>
               <div className="flex gap-2">
                 <a 
-                  href={previewUrl} 
+                  href={previewData.url} 
                   download 
                   className="px-4 py-2 bg-[#002455] text-white font-black text-xs rounded-xl hover:bg-[#001a3d] transition-all uppercase tracking-widest"
                 >
-                  DOWNLOAD PDF
+                  DOWNLOAD BERKAS
                 </a>
                 <button 
-                  onClick={() => setPreviewUrl(null)} 
+                  onClick={() => setPreviewData(null)} 
                   className="px-5 py-2 bg-[#DC0000] text-white font-black text-xs rounded-xl hover:bg-[#b50000] transition-all uppercase tracking-widest"
                 >
                   TUTUP
@@ -473,13 +476,21 @@ export default function FileTable({ refreshKey, filterStatus, searchQuery, isSel
               </div>
             </div>
             <div className="flex-1 bg-slate-100 dark:bg-[#030b2e] overflow-hidden">
-              <object data={previewUrl} type="application/pdf" className="w-full h-full">
-                <embed src={previewUrl} type="application/pdf" className="w-full h-full" />
-                <p className="text-center p-8 text-slate-500">
-                  Browser tidak support preview PDF.{' '}
-                  <a href={previewUrl} download className="text-[#DC0000] font-bold hover:underline">Download PDF</a>
-                </p>
-              </object>
+              {previewData.ext === 'pdf' ? (
+                <object data={previewData.url} type="application/pdf" className="w-full h-full">
+                  <embed src={previewData.url} type="application/pdf" className="w-full h-full" />
+                  <p className="text-center p-8 text-slate-500">
+                    Browser tidak support preview PDF.{' '}
+                    <a href={previewData.url} download className="text-[#DC0000] font-bold hover:underline">Download Berkas</a>
+                  </p>
+                </object>
+              ) : (
+                <iframe
+                  src={`https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(previewData.url)}`}
+                  className="w-full h-full border-none"
+                  title="Pratinjau Dokumen"
+                />
+              )}
             </div>
           </div>
         </div>
