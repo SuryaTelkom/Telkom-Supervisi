@@ -31,7 +31,7 @@ services:
       - "n8n:5678" 
     environment:
       # Paste Authtoken kamu di bawah ini
-      - NGROK_AUTHTOKEN=token_ngrok_rahasia_kamu_disini
+      - NGROK_AUTHTOKEN=
     depends_on:
       - n8n
 
