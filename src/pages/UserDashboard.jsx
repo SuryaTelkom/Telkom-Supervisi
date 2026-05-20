@@ -76,21 +76,33 @@ export default function UserDashboard() {
 
   // Subscribe Supabase Realtime — update chat & daftar berkas secara langsung
   const activeChatFileRef = useRef(null);
+  const chatChannelRef = useRef(null);
   useEffect(() => { activeChatFileRef.current = activeChatFile; }, [activeChatFile]);
 
   useEffect(() => {
-    const channel = supabase
-      .channel('user-files-chat-realtime')
+    const channel = supabase.channel('chat-sync');
+    chatChannelRef.current = channel;
+
+    channel
       .on(
         'postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'files' },
         (payload) => {
           const updated = payload.new;
-          // Perbarui list berkas
           setFiles(prev => prev.map(f => f.id === updated.id ? { ...f, ...updated } : f));
-          // Jika chat modal sedang terbuka untuk berkas yang sama, sync pesan baru
           if (activeChatFileRef.current?.id === updated.id) {
             setActiveChatFile(prev => ({ ...prev, ...updated }));
+          }
+        }
+      )
+      .on(
+        'broadcast',
+        { event: 'new_chat' },
+        (payload) => {
+          const { fileId, supervisor_note } = payload.payload;
+          setFiles(prev => prev.map(f => f.id === fileId ? { ...f, supervisor_note } : f));
+          if (activeChatFileRef.current?.id === fileId) {
+            setActiveChatFile(prev => ({ ...prev, supervisor_note }));
           }
         }
       )
@@ -289,6 +301,13 @@ export default function UserDashboard() {
       
       // Update juga di list utama agar langsung sinkron
       setFiles(prev => prev.map(f => f.id === activeChatFile.id ? updatedFile : f));
+
+      // Broadcast pesan baru ke client lain (menjamin realtime)
+      chatChannelRef.current?.send({
+        type: 'broadcast',
+        event: 'new_chat',
+        payload: { fileId: activeChatFile.id, supervisor_note: jsonChat }
+      });
     } catch (err) {
       const isDark = document.documentElement.classList.contains('dark');
       MySwal.fire({ title: 'Gagal kirim pesan', text: err.message, icon: 'error', background: isDark ? '#050E3C' : '#fff', buttonsStyling: false, confirmButtonText: 'Tutup', customClass: { popup: 'rounded-xl p-8', confirmButton: 'bg-gray-800 text-white px-5 py-2 rounded-lg text-sm font-medium' } });
