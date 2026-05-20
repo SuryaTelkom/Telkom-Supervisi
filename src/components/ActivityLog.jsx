@@ -38,35 +38,28 @@ export default function ActivityLog({ limit = 15 }) {
 
   const fetchLogs = async () => {
     setLoading(true);
-    let query = supabase
+    const { data } = await supabase
       .from('files')
       .select('id, file_name, status, created_at, supervisor_note, mitra(nama_mitra)')
-      .order('created_at', { ascending: false });
+      .order('created_at', { ascending: false })
+      .limit(200); // Ambil cukup banyak data agar bisa difilter lokal tanpa query ulang terus
 
-    // Jika ada pencarian, ambil data lebih banyak agar difilter lokal
-    if (!searchQuery) {
-      query = query.limit(limit);
-    } else {
-      query = query.limit(200);
-    }
-
-    const { data } = await query;
-    let finalData = data || [];
-
-    if (searchQuery) {
-      const q = searchQuery.toLowerCase();
-      finalData = finalData.filter(log => 
-        log.file_name?.toLowerCase().includes(q) || 
-        log.mitra?.nama_mitra?.toLowerCase().includes(q)
-      );
-    }
-
-    setLogs(finalData);
+    setLogs(data || []);
     setLastFetch(new Date());
     setLoading(false);
   };
 
-  useEffect(() => { fetchLogs(); }, [limit, searchQuery]);
+  useEffect(() => { fetchLogs(); }, [limit]);
+
+  // Filter data secara lokal berdasarkan searchQuery, potong sesuai limit jika tidak sedang mencari
+  const displayedLogs = logs.filter(log => {
+    if (!searchQuery) return true;
+    const q = searchQuery.toLowerCase();
+    return (
+      log.file_name?.toLowerCase().includes(q) ||
+      log.mitra?.nama_mitra?.toLowerCase().includes(q)
+    );
+  }).slice(0, searchQuery ? 200 : limit);
 
   return (
     <div className="bg-white dark:bg-[#0a1a4e] rounded-xl border border-gray-100 dark:border-white/8">
@@ -107,8 +100,10 @@ export default function ActivityLog({ limit = 15 }) {
         <div className="flex justify-center py-10">
           <Loader2 size={22} className="animate-spin text-[#DC0000]" />
         </div>
-      ) : logs.length === 0 ? (
-        <p className="text-center text-sm text-gray-400 py-10">Belum ada aktivitas.</p>
+      ) : displayedLogs.length === 0 ? (
+        <p className="text-center text-sm text-gray-400 py-10">
+          {searchQuery ? 'Tidak ada hasil yang ditemukan.' : 'Belum ada aktivitas.'}
+        </p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -122,7 +117,7 @@ export default function ActivityLog({ limit = 15 }) {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50 dark:divide-white/5">
-              {logs.map((log) => {
+              {displayedLogs.map((log) => {
                 const st = STATUS_MAP[log.status] || STATUS_MAP.pending;
                 return (
                   <tr key={log.id} className="hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
