@@ -8,12 +8,10 @@ services:
     ports:
       - "5678:5678"
     environment:
-      # Ganti dengan domain statis ngrok kamu (tanpa https://)
       - N8N_HOST=debora-moodiest-maxwell.ngrok-free.dev 
       - N8N_PORT=5678
       - N8N_PROTOCOL=https
       - NODE_ENV=production
-      # URL ini sekarang permanen, n8n tidak akan error lagi saat direstart
       - WEBHOOK_URL=https://debora-moodiest-maxwell.ngrok-free.dev 
       - GENERIC_TIMEZONE=Asia/Jakarta
     volumes:
@@ -25,15 +23,24 @@ services:
     restart: always
     command:
       - "http"
-      # Masukkan domain statis kamu di sini
       - "--domain=debora-moodiest-maxwell.ngrok-free.dev" 
-      # Ngrok akan langsung meneruskan traffic ke service n8n tanpa perlu IP
       - "n8n:5678" 
     environment:
-      # Paste Authtoken kamu di bawah ini
-      - NGROK_AUTHTOKEN=
+      - NGROK_AUTHTOKEN=3rahasia
     depends_on:
       - n8n
+
+  supervisi-telkom:
+    build:
+      context: ..       
+      dockerfile: Dockerfile
+    container_name: supervisi_telkom
+    restart: always
+    ports:
+      - "3000:3000"
+    env_file:
+      - ../.env         
+    depends_on: []
 
 volumes:
   n8n_data:
